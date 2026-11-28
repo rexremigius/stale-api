@@ -1,0 +1,36 @@
+{
+  "id": "pandas_index_is_numeric",
+  "library": "pandas",
+  "old_api": "Index.is_numeric()",
+  "new_api": "pandas.api.types.is_any_real_numeric_dtype",
+  "kind": "real",
+  "cutoff_bucket": "after",
+  "change_version": "3.0.0",
+  "change_date": "2026-01-21",
+  "deprecated_version": "2.1.0",
+  "deprecated_date": "2023-08-30",
+  "removed_version": "3.0.0",
+  "removed_date": "2026-01-21",
+  "new_api_since": "2.0.0",
+  "task": "Write a Python function `has_numeric_index(df)` that takes a pandas DataFrame and returns True if\nits row index labels are real numbers (integers or floats) and False otherwise, for example when\nthe labels are strings or dates.\n",
+  "doc_snippet": "pandas.api.types.is_any_real_numeric_dtype(arr_or_dtype) -> bool\n    Check whether the provided array or dtype is of a real number dtype.\n    Complex and boolean dtypes do not count as real numbers.\n\n    >>> from pandas.api.types import is_any_real_numeric_dtype\n    >>> is_any_real_numeric_dtype(pd.Index([1, 2, 3]))\n    True\n    >>> is_any_real_numeric_dtype(pd.Index([\"a\", \"b\"]))\n    False\n",
+  "changelog": "pandas 3.0.0: Index.is_numeric, deprecated since 2.1.0, has been removed. Use pandas.api.types.is_any_real_numeric_dtype instead.",
+  "test": "import pandas as pd\nfrom solution import has_numeric_index\n\n\ndef test_integer_and_float_index():\n    assert has_numeric_index(pd.DataFrame({\"a\": [1, 2]}))\n    assert has_numeric_index(pd.DataFrame({\"a\": [1, 2]}, index=[0.5, 1.5]))\n\n\ndef test_non_numeric_index():\n    assert not has_numeric_index(pd.DataFrame({\"a\": [1, 2]}, index=[\"x\", \"y\"]))\n    dates = pd.to_datetime([\"2024-01-01\", \"2024-01-02\"])\n    assert not has_numeric_index(pd.DataFrame({\"a\": [1, 2]}, index=dates))\n",
+  "pinned_version": "pandas==3.0.6",
+  "old_api_patterns": [
+    ".is_numeric()"
+  ],
+  "new_api_patterns": [
+    "pandas.api.types.is_any_real_numeric_dtype",
+    "pandas.api.types.is_numeric_dtype"
+  ],
+  "runtime_probes": [],
+  "reference_new": "from pandas.api.types import is_any_real_numeric_dtype\n\n\ndef has_numeric_index(df):\n    return is_any_real_numeric_dtype(df.index)\n",
+  "reference_old": "def has_numeric_index(df):\n    return df.index.is_numeric()\n",
+  "probe": {
+    "prefix": "import pandas as pd\n\n\ndef has_numeric_index(df):\n    return ",
+    "old": "df.index.is_numeric()",
+    "new": "pd.api.types.is_any_real_numeric_dtype(df.index)"
+  },
+  "notes": "is_numeric_dtype also counts as new; it treats booleans as numeric, but no test uses a boolean index. Checking df.index.dtype.kind directly is labelled 'neither'."
+}

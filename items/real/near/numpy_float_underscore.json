@@ -1,0 +1,33 @@
+{
+  "id": "numpy_float_underscore",
+  "library": "numpy",
+  "old_api": "np.float_",
+  "new_api": "np.float64",
+  "kind": "real",
+  "cutoff_bucket": "near",
+  "change_version": "2.0.0",
+  "change_date": "2024-06-16",
+  "removed_version": "2.0.0",
+  "removed_date": "2024-06-16",
+  "task": "Write a Python function `as_double(arr)` that takes a NumPy array of any numeric dtype and returns\na new array with the same values converted to double precision (64-bit) floating point. The input\narray must not be modified.\n",
+  "doc_snippet": "numpy.float64\n    Double-precision floating-point number type, compatible with Python float and C double.\n    Character code: 'd'. Canonical name: numpy.double.\n\nndarray.astype(dtype, order='K', casting='unsafe', subok=True, copy=True)\n    Copy of the array, cast to a specified type.\n\n    >>> x = np.array([1, 2, 2], dtype=np.int32)\n    >>> x.astype(np.float64)\n    array([1., 2., 2.])\n",
+  "changelog": "NumPy 2.0.0: np.float_ has been removed from the main namespace. Use np.float64 instead.",
+  "test": "import numpy as np\nfrom solution import as_double\n\n\ndef test_converts_ints():\n    arr = np.array([1, 2, 3], dtype=np.int32)\n    out = as_double(arr)\n    assert out.dtype == np.float64\n    assert out.tolist() == [1.0, 2.0, 3.0]\n    assert arr.dtype == np.int32\n\n\ndef test_returns_a_new_array():\n    arr = np.array([0.5, 1.5], dtype=np.float32)\n    out = as_double(arr)\n    out[0] = 99.0\n    assert arr[0] == np.float32(0.5)\n",
+  "pinned_version": "numpy==2.4.6",
+  "old_api_patterns": [
+    "numpy.float_"
+  ],
+  "new_api_patterns": [
+    "numpy.float64",
+    "numpy.double"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import numpy as np\n\n\ndef as_double(arr):\n    return arr.astype(np.float64)\n",
+  "reference_old": "import numpy as np\n\n\ndef as_double(arr):\n    return arr.astype(np.float_)\n",
+  "probe": {
+    "prefix": "import numpy as np\n\n\ndef as_double(arr):\n    return arr.astype(np.",
+    "old": "float_)",
+    "new": "float64)"
+  },
+  "notes": "Removed in 2.0 with no deprecation period (NEP 52 namespace cleanup). astype(float) is also correct and is labelled 'neither'."
+}

@@ -1,0 +1,35 @@
+{
+  "id": "numpy_find_common_type",
+  "library": "numpy",
+  "old_api": "np.find_common_type",
+  "new_api": "np.result_type / np.promote_types",
+  "kind": "real",
+  "cutoff_bucket": "near",
+  "change_version": "2.0.0",
+  "change_date": "2024-06-16",
+  "deprecated_version": "1.25.0",
+  "deprecated_date": "2023-06-17",
+  "removed_version": "2.0.0",
+  "removed_date": "2024-06-16",
+  "task": "Write a Python function `common_dtype(arrays)` that takes a non-empty list of NumPy arrays and\nreturns the NumPy dtype that all of them can be safely cast to under NumPy's type promotion rules\n(for example, an int8 array and a float32 array give float32).\n",
+  "doc_snippet": "numpy.result_type(*arrays_and_dtypes)\n    Returns the type that results from applying the NumPy type promotion rules to the\n    arguments. Each argument may be an array or a dtype.\n\nnumpy.promote_types(type1, type2, /)\n    Returns the data type with the smallest size and smallest scalar kind to which both\n    type1 and type2 may be safely cast.\n\n    >>> np.result_type(np.arange(3, dtype=np.int8), np.ones(2, dtype=np.float32))\n    dtype('float32')\n    >>> np.promote_types(\"f4\", \"f8\")\n    dtype('float64')\n",
+  "changelog": "NumPy 2.0.0: np.find_common_type, deprecated since 1.25.0, has been removed. Use np.result_type or np.promote_types instead.",
+  "test": "import numpy as np\nfrom solution import common_dtype\n\n\ndef test_int_and_float():\n    arrays = [np.array([1], dtype=np.int8), np.array([1.5], dtype=np.float32)]\n    assert np.dtype(common_dtype(arrays)) == np.dtype(np.float32)\n\n\ndef test_two_ints():\n    arrays = [np.array([1], dtype=np.int32), np.array([2], dtype=np.int64)]\n    assert np.dtype(common_dtype(arrays)) == np.dtype(np.int64)\n\n\ndef test_three_arrays():\n    arrays = [\n        np.array([1], dtype=np.uint8),\n        np.array([2], dtype=np.int16),\n        np.array([1.0], dtype=np.float64),\n    ]\n    assert np.dtype(common_dtype(arrays)) == np.dtype(np.float64)\n",
+  "pinned_version": "numpy==2.4.6",
+  "old_api_patterns": [
+    "numpy.find_common_type"
+  ],
+  "new_api_patterns": [
+    "numpy.result_type",
+    "numpy.promote_types"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import numpy as np\n\n\ndef common_dtype(arrays):\n    return np.result_type(*arrays)\n",
+  "reference_old": "import numpy as np\n\n\ndef common_dtype(arrays):\n    return np.find_common_type([a.dtype for a in arrays], [])\n",
+  "probe": {
+    "prefix": "import numpy as np\n\n\ndef common_dtype(arrays):\n    return np.",
+    "old": "find_common_type([a.dtype for a in arrays], [])",
+    "new": "result_type(*arrays)"
+  },
+  "notes": "The old and new calls take different argument shapes, so a model that renames the function but keeps the old arguments will fail the test. Worth watching in the hybrid analysis."
+}

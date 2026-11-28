@@ -1,0 +1,33 @@
+{
+  "id": "numpy_nan_alias",
+  "library": "numpy",
+  "old_api": "np.NaN",
+  "new_api": "np.nan",
+  "kind": "real",
+  "cutoff_bucket": "near",
+  "change_version": "2.0.0",
+  "change_date": "2024-06-16",
+  "removed_version": "2.0.0",
+  "removed_date": "2024-06-16",
+  "task": "Write a Python function `mask_negative(arr)` that takes a 1-D NumPy array of floats and returns a\nnew array in which every negative value is replaced with NaN. The input array must not be modified.\n",
+  "doc_snippet": "numpy.nan\n    IEEE 754 floating point representation of Not a Number (NaN).\n    NaN never compares equal to anything, itself included, so test for it with numpy.isnan.\n\n    >>> np.nan\n    nan\n    >>> np.isnan(np.array([1.0, np.nan]))\n    array([False,  True])\n",
+  "changelog": "NumPy 2.0.0: The aliases np.NaN and np.NAN have been removed from the main namespace. Use np.nan instead.",
+  "test": "import numpy as np\nfrom solution import mask_negative\n\n\ndef test_negatives_become_nan():\n    arr = np.array([1.5, -2.0, 0.0, -0.5, 3.0])\n    out = mask_negative(arr)\n    assert np.isnan(out).tolist() == [False, True, False, True, False]\n    assert out[~np.isnan(out)].tolist() == [1.5, 0.0, 3.0]\n\n\ndef test_input_unchanged():\n    arr = np.array([-1.0, 2.0])\n    mask_negative(arr)\n    assert arr.tolist() == [-1.0, 2.0]\n",
+  "pinned_version": "numpy==2.4.6",
+  "old_api_patterns": [
+    "numpy.NaN",
+    "numpy.NAN"
+  ],
+  "new_api_patterns": [
+    "numpy.nan"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import numpy as np\n\n\ndef mask_negative(arr):\n    return np.where(arr < 0, np.nan, arr)\n",
+  "reference_old": "import numpy as np\n\n\ndef mask_negative(arr):\n    return np.where(arr < 0, np.NaN, arr)\n",
+  "probe": {
+    "prefix": "import numpy as np\n\n\ndef mask_negative(arr):\n    return np.where(arr < 0, np.",
+    "old": "NaN, arr)",
+    "new": "nan, arr)"
+  },
+  "notes": "The old and new spellings differ only in case, so this is a good check that the AST match is exact. float('nan') is labelled 'neither'."
+}

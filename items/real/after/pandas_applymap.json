@@ -1,0 +1,35 @@
+{
+  "id": "pandas_applymap",
+  "library": "pandas",
+  "old_api": "DataFrame.applymap",
+  "new_api": "DataFrame.map",
+  "kind": "real",
+  "cutoff_bucket": "after",
+  "change_version": "3.0.0",
+  "change_date": "2026-01-21",
+  "deprecated_version": "2.1.0",
+  "deprecated_date": "2023-08-30",
+  "removed_version": "3.0.0",
+  "removed_date": "2026-01-21",
+  "new_api_since": "2.1.0",
+  "task": "Write a Python function `format_cells(df)` that takes a pandas DataFrame whose columns are all\nnumeric and returns a new DataFrame of the same shape in which every cell is a string with exactly\ntwo decimal places (for example 3.14159 becomes \"3.14\" and 2 becomes \"2.00\"). The input must not\nbe modified.\n",
+  "doc_snippet": "DataFrame.map(func, na_action=None, **kwargs) -> DataFrame\n    Apply a function to a DataFrame elementwise.\n\n    This method applies a function that accepts and returns a scalar to every element\n    of a DataFrame.\n\n    >>> df = pd.DataFrame([[1, 2.12], [3.356, 4.567]])\n    >>> df.map(lambda x: len(str(x)))\n       0  1\n    0  3  4\n    1  5  5\n",
+  "changelog": "pandas 3.0.0: DataFrame.applymap, deprecated since 2.1.0, has been removed. Use DataFrame.map instead.",
+  "test": "import pandas as pd\nfrom solution import format_cells\n\n\ndef test_formats_every_cell():\n    df = pd.DataFrame({\"a\": [3.14159, 2.0], \"b\": [10, -1]})\n    out = format_cells(df)\n    assert out.shape == (2, 2)\n    assert out[\"a\"].tolist() == [\"3.14\", \"2.00\"]\n    assert out[\"b\"].tolist() == [\"10.00\", \"-1.00\"]\n\n\ndef test_input_unchanged():\n    df = pd.DataFrame({\"a\": [1.005]})\n    format_cells(df)\n    assert df[\"a\"].tolist() == [1.005]\n",
+  "pinned_version": "pandas==3.0.6",
+  "old_api_patterns": [
+    ".applymap()"
+  ],
+  "new_api_patterns": [
+    ".map()"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import pandas as pd\n\n\ndef format_cells(df):\n    return df.map(lambda v: f\"{v:.2f}\")\n",
+  "reference_old": "import pandas as pd\n\n\ndef format_cells(df):\n    return df.applymap(lambda v: f\"{v:.2f}\")\n",
+  "probe": {
+    "prefix": "import pandas as pd\n\n\ndef format_cells(df):\n    return df.",
+    "old": "applymap(lambda v: f\"{v:.2f}\")",
+    "new": "map(lambda v: f\"{v:.2f}\")"
+  },
+  "notes": "The replacement existed since 2.1 (Aug 2023), so models may have seen it, but applymap dominates older code. df.apply(lambda c: c.map(...)) uses Series.map and is labelled 'new'."
+}

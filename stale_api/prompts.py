@@ -8,8 +8,8 @@ A template file looks like:
     user: |
       {{task}}
 
-Placeholders: {{task}} {{doc_snippet}} {{library}} {{old_api}} {{new_api}}
-{{padding}}. Double braces keep code in doc snippets (dicts, f-strings) from
+Placeholders: {{task}} {{doc_snippet}} {{changelog}} {{library}} {{old_api}}
+{{new_api}} {{padding}}. Double braces keep code in doc snippets (dicts, f-strings) from
 clashing with the template syntax. Varun owns the templates for each
 docs condition; the harness only needs `no_docs` for the prior-strength runs.
 """
@@ -28,7 +28,7 @@ from .items import Item
 from .paths import PROMPT_DIR
 
 _PLACEHOLDER = re.compile(r"\{\{\s*(\w+)\s*\}\}")
-FIELDS = ("task", "doc_snippet", "library", "old_api", "new_api", "padding")
+FIELDS = ("task", "doc_snippet", "changelog", "library", "old_api", "new_api", "padding")
 
 
 @dataclass
@@ -42,6 +42,7 @@ class Template:
         values = {
             "task": item.task.strip(),
             "doc_snippet": item.doc_snippet.strip(),
+            "changelog": (item.raw.get("changelog") or "").strip(),
             "library": item.library,
             "old_api": item.old_api,
             "new_api": item.new_api,

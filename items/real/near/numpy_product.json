@@ -1,0 +1,35 @@
+{
+  "id": "numpy_product",
+  "library": "numpy",
+  "old_api": "np.product",
+  "new_api": "np.prod",
+  "kind": "real",
+  "cutoff_bucket": "near",
+  "change_version": "2.0.0",
+  "change_date": "2024-06-16",
+  "deprecated_version": "1.25.0",
+  "deprecated_date": "2023-06-17",
+  "removed_version": "2.0.0",
+  "removed_date": "2024-06-16",
+  "task": "Write a Python function `total_combinations(sizes)` that takes a 1-D NumPy array of positive\nintegers, where each entry is the number of options in one group, and returns the number of ways\nto pick one option from every group, which is all the entries multiplied together. An empty\narray gives 1.\n",
+  "doc_snippet": "numpy.prod(a, axis=None, dtype=None, out=None, keepdims=<no value>, initial=<no value>,\n           where=<no value>)\n    Return the product of array elements over a given axis.\n    The product of an empty array is the neutral element 1.\n\n    >>> np.prod(np.array([2, 3, 4]))\n    np.int64(24)\n    >>> np.prod(np.array([], dtype=np.int64))\n    np.int64(1)\n",
+  "changelog": "NumPy 2.0.0: np.product, deprecated since 1.25.0, has been removed. Use np.prod instead.",
+  "test": "import numpy as np\nfrom solution import total_combinations\n\n\ndef test_product():\n    assert int(total_combinations(np.array([2, 3, 4]))) == 24\n\n\ndef test_single_group():\n    assert int(total_combinations(np.array([7]))) == 7\n\n\ndef test_empty():\n    assert int(total_combinations(np.array([], dtype=np.int64))) == 1\n",
+  "pinned_version": "numpy==2.4.6",
+  "old_api_patterns": [
+    "numpy.product"
+  ],
+  "new_api_patterns": [
+    "numpy.prod",
+    ".prod()"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import numpy as np\n\n\ndef total_combinations(sizes):\n    return np.prod(sizes)\n",
+  "reference_old": "import numpy as np\n\n\ndef total_combinations(sizes):\n    return np.product(sizes)\n",
+  "probe": {
+    "prefix": "import numpy as np\n\n\ndef total_combinations(sizes):\n    return np.",
+    "old": "product(sizes)",
+    "new": "prod(sizes)"
+  },
+  "notes": "sizes.prod() counts as the new API since it was never deprecated. math.prod is labelled 'neither'."
+}

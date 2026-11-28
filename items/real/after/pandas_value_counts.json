@@ -1,0 +1,34 @@
+{
+  "id": "pandas_value_counts",
+  "library": "pandas",
+  "old_api": "pd.value_counts(values)",
+  "new_api": "pd.Series(values).value_counts()",
+  "kind": "real",
+  "cutoff_bucket": "after",
+  "change_version": "3.0.0",
+  "change_date": "2026-01-21",
+  "deprecated_version": "2.1.0",
+  "deprecated_date": "2023-08-30",
+  "removed_version": "3.0.0",
+  "removed_date": "2026-01-21",
+  "task": "Write a Python function `count_values(values)` that takes a 1-D NumPy array and returns a pandas\nSeries that maps each distinct value to the number of times it occurs, ordered from most to least\nfrequent.\n",
+  "doc_snippet": "Series.value_counts(normalize=False, sort=True, ascending=False, bins=None, dropna=True) -> Series\n    Return a Series containing counts of unique values.\n\n    The resulting object will be in descending order so that the first element is the\n    most frequently-occurring element. Excludes NA values by default.\n\n    >>> pd.Series([\"b\", \"a\", \"b\"]).value_counts()\n    b    2\n    a    1\n    Name: count, dtype: int64\n",
+  "changelog": "pandas 3.0.0: The top-level function pandas.value_counts, deprecated since 2.1.0, has been removed. Use pd.Series(obj).value_counts() instead.",
+  "test": "import numpy as np\nimport pandas as pd\nfrom solution import count_values\n\n\ndef test_counts_sorted():\n    out = count_values(np.array([3, 1, 3, 2, 3, 1]))\n    assert isinstance(out, pd.Series)\n    assert list(out.index) == [3, 1, 2]\n    assert out.tolist() == [3, 2, 1]\n",
+  "pinned_version": "pandas==3.0.6",
+  "old_api_patterns": [
+    "pandas.value_counts"
+  ],
+  "new_api_patterns": [
+    ".value_counts()"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import pandas as pd\n\n\ndef count_values(values):\n    return pd.Series(values).value_counts()\n",
+  "reference_old": "import pandas as pd\n\n\ndef count_values(values):\n    return pd.value_counts(values)\n",
+  "probe": {
+    "prefix": "import pandas as pd\n\n\ndef count_values(values):\n    return ",
+    "old": "pd.value_counts(values)",
+    "new": "pd.Series(values).value_counts()"
+  },
+  "notes": "We expect a fairly low prior: most code already used the method. That is useful, since it fills in the low end of the prior-strength axis. np.unique(..., return_counts=True) is labelled 'neither'."
+}

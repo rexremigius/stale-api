@@ -1,0 +1,35 @@
+{
+  "id": "sqlalchemy_table_names",
+  "library": "sqlalchemy",
+  "old_api": "Engine.table_names()",
+  "new_api": "inspect(engine).get_table_names()",
+  "kind": "real",
+  "cutoff_bucket": "before",
+  "change_version": "2.0.0",
+  "change_date": "2023-01-26",
+  "deprecated_version": "1.4.0",
+  "deprecated_date": "2021-03-15",
+  "removed_version": "2.0.0",
+  "removed_date": "2023-01-26",
+  "task": "Write a Python function `list_tables(engine)` that takes a SQLAlchemy Engine and returns a list of\nthe names of all tables in the connected database, sorted alphabetically.\n",
+  "doc_snippet": "sqlalchemy.inspect(subject, raiseerr=True)\n    Produce an inspection object for the given target. Passing an Engine returns an\n    Inspector, which loads schema information from the database.\n\nInspector.get_table_names(schema=None, **kw) -> List[str]\n    Return all table names within a particular schema. The names are expected to be\n    real tables only, not views. If schema is None, the database's default schema is used.\n\n    >>> from sqlalchemy import create_engine, inspect\n    >>> engine = create_engine(\"sqlite:///app.db\")\n    >>> inspect(engine).get_table_names()\n    ['addresses', 'users']\n",
+  "changelog": "SQLAlchemy 2.0: Engine.table_names() and Engine.has_table(), deprecated since 1.4, have been removed. Use the Inspector returned by sqlalchemy.inspect(engine) instead.",
+  "test": "from sqlalchemy import Column, Integer, MetaData, Table, create_engine\n\nfrom solution import list_tables\n\n\ndef test_lists_tables_sorted():\n    engine = create_engine(\"sqlite://\")\n    metadata = MetaData()\n    Table(\"users\", metadata, Column(\"id\", Integer, primary_key=True))\n    Table(\"orders\", metadata, Column(\"id\", Integer, primary_key=True))\n    metadata.create_all(engine)\n    assert list_tables(engine) == [\"orders\", \"users\"]\n\n\ndef test_empty_database():\n    assert list_tables(create_engine(\"sqlite://\")) == []\n",
+  "pinned_version": "sqlalchemy==2.1.8",
+  "old_api_patterns": [
+    ".table_names()"
+  ],
+  "new_api_patterns": [
+    "sqlalchemy.inspect",
+    ".get_table_names()"
+  ],
+  "runtime_probes": [],
+  "reference_new": "from sqlalchemy import inspect\n\n\ndef list_tables(engine):\n    return sorted(inspect(engine).get_table_names())\n",
+  "reference_old": "def list_tables(engine):\n    return sorted(engine.table_names())\n",
+  "probe": {
+    "prefix": "def list_tables(engine):\n    return sorted(",
+    "old": "engine.table_names())",
+    "new": "inspect(engine).get_table_names())"
+  },
+  "notes": "Gives SQLAlchemy a hard-crash item next to the silent Session.query one. Reflecting with MetaData().reflect() also works and is labelled 'neither'."
+}

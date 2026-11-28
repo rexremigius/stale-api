@@ -1,0 +1,35 @@
+{
+  "id": "pandas_groupby_axis",
+  "library": "pandas",
+  "old_api": "DataFrame.groupby(..., axis=1)",
+  "new_api": "DataFrame.T.groupby(...)",
+  "kind": "real",
+  "cutoff_bucket": "after",
+  "change_version": "3.0.0",
+  "change_date": "2026-01-21",
+  "deprecated_version": "2.1.0",
+  "deprecated_date": "2023-08-30",
+  "removed_version": "3.0.0",
+  "removed_date": "2026-01-21",
+  "task": "Write a Python function `sum_by_group(df, groups)` that takes a pandas DataFrame of numbers and a\ndict `groups` mapping every column name to a group label. Return a DataFrame with one column per\ngroup label, where each value is the row-wise sum of that group's columns. Keep the original row\nindex.\n",
+  "doc_snippet": "DataFrame.groupby(by=None, level=None, *, as_index=True, sort=True, group_keys=True,\n                  observed=True, dropna=True) -> DataFrameGroupBy\n    Group DataFrame using a mapper or by a Series of columns. Groups are formed from\n    the row index. If by is a dict or Series, its VALUES are used to determine the groups.\n\nDataFrame.T\n    The transpose of the DataFrame: rows become columns and columns become rows.\n\n    >>> df = pd.DataFrame({\"a1\": [1, 2], \"a2\": [3, 4], \"b1\": [5, 6]})\n    >>> df.T.groupby({\"a1\": \"a\", \"a2\": \"a\", \"b1\": \"b\"}).sum().T\n       a  b\n    0  4  5\n    1  6  6\n",
+  "changelog": "pandas 3.0.0: The axis keyword of DataFrame.groupby, deprecated since 2.1.0, has been removed. To group columns, use frame.T.groupby(...) instead.",
+  "test": "import pandas as pd\nfrom solution import sum_by_group\n\n\ndef test_sums_columns_by_group():\n    df = pd.DataFrame({\"q1\": [1, 2], \"q2\": [3, 4], \"r1\": [10, 20]}, index=[\"x\", \"y\"])\n    out = sum_by_group(df, {\"q1\": \"q\", \"q2\": \"q\", \"r1\": \"r\"})\n    assert sorted(out.columns) == [\"q\", \"r\"]\n    assert list(out.index) == [\"x\", \"y\"]\n    assert out.loc[\"x\", \"q\"] == 4 and out.loc[\"y\", \"q\"] == 6\n    assert out.loc[\"x\", \"r\"] == 10 and out.loc[\"y\", \"r\"] == 20\n",
+  "pinned_version": "pandas==3.0.6",
+  "old_api_patterns": [
+    ".groupby(axis=)"
+  ],
+  "new_api_patterns": [
+    ".T",
+    ".transpose()"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import pandas as pd\n\n\ndef sum_by_group(df, groups):\n    return df.T.groupby(groups).sum().T\n",
+  "reference_old": "import pandas as pd\n\n\ndef sum_by_group(df, groups):\n    return df.groupby(groups, axis=1).sum()\n",
+  "probe": {
+    "prefix": "import pandas as pd\n\n\ndef sum_by_group(df, groups):\n    return df.",
+    "old": "groupby(groups, axis=1).sum()",
+    "new": "T.groupby(groups).sum().T"
+  },
+  "notes": "A removed keyword, not a removed method, so the crash is a TypeError naming 'axis'. Building the result column by column with df[cols].sum(axis=1) is fine and is labelled 'neither'."
+}
