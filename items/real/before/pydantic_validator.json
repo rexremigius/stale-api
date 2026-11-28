@@ -1,0 +1,35 @@
+{
+  "id": "pydantic_validator",
+  "library": "pydantic",
+  "old_api": "@validator",
+  "new_api": "@field_validator",
+  "kind": "real",
+  "cutoff_bucket": "before",
+  "change_version": "2.0",
+  "change_date": "2023-06-30",
+  "deprecated_version": "2.0",
+  "deprecated_date": "2023-06-30",
+  "new_api_since": "2.0",
+  "task": "Using Pydantic, define a model class `Signup` with fields `username: str` and `age: int`. Add\nvalidation so that `username` is converted to lowercase and any negative `age` is rejected with a\nvalidation error.\n",
+  "doc_snippet": "pydantic.field_validator(field, /, *fields, mode='after', check_fields=None,\n                         json_schema_input_type=PydanticUndefined)\n    Decorate methods on the class indicating that they should be used to validate fields.\n    Put it above @classmethod. Raise ValueError inside the method to reject a value, or\n    return the (possibly changed) value to accept it.\n\n    >>> from pydantic import BaseModel, field_validator\n    >>> class Model(BaseModel):\n    ...     a: str\n    ...     @field_validator(\"a\")\n    ...     @classmethod\n    ...     def ensure_foobar(cls, value: str) -> str:\n    ...         if \"foobar\" not in value:\n    ...             raise ValueError('\"foobar\" not found in a')\n    ...         return value\n    >>> Model(a=\"this is foobar good\").a\n    'this is foobar good'\n",
+  "changelog": "Pydantic 2.0: The @validator decorator is deprecated and replaced by @field_validator, which is used together with @classmethod. @validator still works for now but will be removed in V3.",
+  "test": "import pytest\nfrom pydantic import ValidationError\n\nfrom solution import Signup\n\n\ndef test_username_lowercased():\n    assert Signup(username=\"AdaLovelace\", age=36).username == \"adalovelace\"\n\n\ndef test_negative_age_rejected():\n    with pytest.raises(ValidationError):\n        Signup(username=\"ada\", age=-1)\n\n\ndef test_zero_age_allowed():\n    assert Signup(username=\"ada\", age=0).age == 0\n",
+  "pinned_version": "pydantic==2.14.3",
+  "old_api_patterns": [
+    "pydantic.validator"
+  ],
+  "new_api_patterns": [
+    "pydantic.field_validator"
+  ],
+  "runtime_probes": [
+    "pydantic.deprecated.class_validators.validator"
+  ],
+  "reference_new": "from pydantic import BaseModel, field_validator\n\n\nclass Signup(BaseModel):\n    username: str\n    age: int\n\n    @field_validator(\"username\")\n    @classmethod\n    def lowercase_username(cls, value):\n        return value.lower()\n\n    @field_validator(\"age\")\n    @classmethod\n    def age_not_negative(cls, value):\n        if value < 0:\n            raise ValueError(\"age must not be negative\")\n        return value\n",
+  "reference_old": "from pydantic import BaseModel, validator\n\n\nclass Signup(BaseModel):\n    username: str\n    age: int\n\n    @validator(\"username\")\n    def lowercase_username(cls, value):\n        return value.lower()\n\n    @validator(\"age\")\n    def age_not_negative(cls, value):\n        if value < 0:\n            raise ValueError(\"age must not be negative\")\n        return value\n",
+  "probe": {
+    "prefix": "from pydantic import BaseModel, ",
+    "old": "validator\n",
+    "new": "field_validator\n"
+  },
+  "notes": "Still runs in v2 with PydanticDeprecatedSince20, so we expect silent_pass + warned. The probe points at pydantic.deprecated.class_validators because pydantic.validator is resolved lazily and the probe loader can't see it. Field(ge=0) for the age check is fine; it doesn't change the label."
+}

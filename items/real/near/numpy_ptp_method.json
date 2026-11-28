@@ -1,0 +1,32 @@
+{
+  "id": "numpy_ptp_method",
+  "library": "numpy",
+  "old_api": "ndarray.ptp()",
+  "new_api": "np.ptp(arr)",
+  "kind": "real",
+  "cutoff_bucket": "near",
+  "change_version": "2.0.0",
+  "change_date": "2024-06-16",
+  "removed_version": "2.0.0",
+  "removed_date": "2024-06-16",
+  "task": "Write a Python function `column_ranges(arr)` that takes a 2-D NumPy array and returns a 1-D array\nwith the peak-to-peak range (maximum minus minimum) of each column.\n",
+  "doc_snippet": "numpy.ptp(a, axis=None, out=None, keepdims=<no value>)\n    Range of values (maximum - minimum) along an axis.\n    The name of the function comes from the acronym for 'peak to peak'.\n\n    >>> x = np.array([[4, 9, 2, 10], [6, 9, 7, 12]])\n    >>> np.ptp(x, axis=1)\n    array([8, 6])\n    >>> np.ptp(x, axis=0)\n    array([2, 0, 5, 2])\n",
+  "changelog": "NumPy 2.0.0: The ndarray.ptp() method has been removed. Use the function np.ptp(arr) instead.",
+  "test": "import numpy as np\nfrom solution import column_ranges\n\n\ndef test_column_ranges():\n    arr = np.array([[1, 10, -3], [4, 2, -1], [2, 6, -8]])\n    assert column_ranges(arr).tolist() == [3, 8, 7]\n\n\ndef test_single_row():\n    assert column_ranges(np.array([[5.0, 2.5]])).tolist() == [0.0, 0.0]\n",
+  "pinned_version": "numpy==2.4.6",
+  "old_api_patterns": [
+    ".ptp()"
+  ],
+  "new_api_patterns": [
+    "numpy.ptp"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import numpy as np\n\n\ndef column_ranges(arr):\n    return np.ptp(arr, axis=0)\n",
+  "reference_old": "import numpy as np\n\n\ndef column_ranges(arr):\n    return arr.ptp(axis=0)\n",
+  "probe": {
+    "prefix": "import numpy as np\n\n\ndef column_ranges(arr):\n    return ",
+    "old": "arr.ptp(axis=0)",
+    "new": "np.ptp(arr, axis=0)"
+  },
+  "notes": "Same name before and after; only the method form went away. That makes it a good contrast with the renames. arr.max(axis=0) - arr.min(axis=0) is labelled 'neither'."
+}

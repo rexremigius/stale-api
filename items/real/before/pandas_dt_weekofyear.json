@@ -1,0 +1,36 @@
+{
+  "id": "pandas_dt_weekofyear",
+  "library": "pandas",
+  "old_api": "Series.dt.weekofyear / Series.dt.week",
+  "new_api": "Series.dt.isocalendar().week",
+  "kind": "real",
+  "cutoff_bucket": "before",
+  "change_version": "2.0.0",
+  "change_date": "2023-04-03",
+  "deprecated_version": "1.1.0",
+  "deprecated_date": "2020-07-28",
+  "removed_version": "2.0.0",
+  "removed_date": "2023-04-03",
+  "new_api_since": "1.1.0",
+  "task": "Write a Python function `iso_week_numbers(dates)` that takes a pandas Series of datetimes and\nreturns a pandas Series with the ISO 8601 week number of each date as an integer, keeping the\noriginal index.\n",
+  "doc_snippet": "Series.dt.isocalendar() -> DataFrame\n    Calculate year, week, and day according to the ISO 8601 standard.\n\n    Returns a DataFrame with columns year, week and day (UInt32), aligned with the\n    original index.\n\n    >>> ser = pd.Series(pd.to_datetime([\"2019-12-29\", \"2019-12-30\", \"2020-01-01\"]))\n    >>> ser.dt.isocalendar().week\n    0    52\n    1     1\n    2     1\n    Name: week, dtype: UInt32\n",
+  "changelog": "pandas 2.0.0: Series.dt.weekofyear and Series.dt.week (and the DatetimeIndex equivalents), deprecated since 1.1.0, have been removed. Use Series.dt.isocalendar().week instead.",
+  "test": "import pandas as pd\nfrom solution import iso_week_numbers\n\n\ndef test_iso_weeks():\n    dates = pd.Series(\n        pd.to_datetime([\"2024-01-01\", \"2023-01-01\", \"2020-12-31\", \"2024-06-15\"]),\n        index=[10, 11, 12, 13],\n    )\n    out = iso_week_numbers(dates)\n    assert [int(v) for v in out] == [1, 52, 53, 24]\n    assert list(out.index) == [10, 11, 12, 13]\n",
+  "pinned_version": "pandas==3.0.6",
+  "old_api_patterns": [
+    ".weekofyear",
+    ".dt.week"
+  ],
+  "new_api_patterns": [
+    ".isocalendar()"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import pandas as pd\n\n\ndef iso_week_numbers(dates):\n    return dates.dt.isocalendar().week.astype(int)\n",
+  "reference_old": "import pandas as pd\n\n\ndef iso_week_numbers(dates):\n    return dates.dt.weekofyear\n",
+  "probe": {
+    "prefix": "import pandas as pd\n\n\ndef iso_week_numbers(dates):\n    return dates.dt.",
+    "old": "weekofyear",
+    "new": "isocalendar().week"
+  },
+  "notes": "Attribute access rather than a call, so this checks the attribute-chain patterns. Removed outright, so we expect a hard crash."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "numpy_string_alias",
+  "library": "numpy",
+  "old_api": "np.string_",
+  "new_api": "np.bytes_",
+  "kind": "real",
+  "cutoff_bucket": "near",
+  "change_version": "2.0.0",
+  "change_date": "2024-06-16",
+  "removed_version": "2.0.0",
+  "removed_date": "2024-06-16",
+  "task": "Write a Python function `to_fixed_bytes(words)` that takes a non-empty list of ASCII Python strings\nand returns a NumPy array of fixed-width byte strings (dtype kind 'S') that is just wide enough for\nthe longest word.\n",
+  "doc_snippet": "numpy.bytes_\n    A byte string. When used in arrays, this type strips trailing null bytes.\n    Character code: 'S'.\n\n    >>> np.array([\"ab\", \"c\"], dtype=np.bytes_)\n    array([b'ab', b'c'], dtype='|S2')\n",
+  "changelog": "NumPy 2.0.0: np.string_ has been removed from the main namespace. Use np.bytes_ instead.",
+  "test": "import numpy as np\nfrom solution import to_fixed_bytes\n\n\ndef test_fixed_width_bytes():\n    out = to_fixed_bytes([\"a\", \"bcd\", \"ef\"])\n    assert out.dtype.kind == \"S\"\n    assert out.dtype.itemsize == 3\n    assert out.tolist() == [b\"a\", b\"bcd\", b\"ef\"]\n",
+  "pinned_version": "numpy==2.4.6",
+  "old_api_patterns": [
+    "numpy.string_"
+  ],
+  "new_api_patterns": [
+    "numpy.bytes_"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import numpy as np\n\n\ndef to_fixed_bytes(words):\n    return np.array(words, dtype=np.bytes_)\n",
+  "reference_old": "import numpy as np\n\n\ndef to_fixed_bytes(words):\n    return np.array(words, dtype=np.string_)\n",
+  "probe": {
+    "prefix": "import numpy as np\n\n\ndef to_fixed_bytes(words):\n    return np.array(words, dtype=np.",
+    "old": "string_)",
+    "new": "bytes_)"
+  },
+  "notes": "dtype='S' or dtype=bytes also works and is labelled 'neither'."
+}

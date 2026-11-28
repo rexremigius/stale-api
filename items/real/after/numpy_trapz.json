@@ -1,0 +1,35 @@
+{
+  "id": "numpy_trapz",
+  "library": "numpy",
+  "old_api": "np.trapz",
+  "new_api": "np.trapezoid",
+  "kind": "real",
+  "cutoff_bucket": "after",
+  "change_version": "2.4.0",
+  "change_date": "2025-12-20",
+  "deprecated_version": "2.0.0",
+  "deprecated_date": "2024-06-16",
+  "removed_version": "2.4.0",
+  "removed_date": "2025-12-20",
+  "new_api_since": "2.0.0",
+  "task": "Write a Python function `area_under_curve(y, x)` that uses NumPy to integrate sampled data. `y`\nand `x` are 1-D NumPy arrays of equal length, with sample values `y` taken at increasing positions\n`x`. Return the area under the curve you get by joining neighbouring samples with straight lines,\nas a float.\n",
+  "doc_snippet": "numpy.trapezoid(y, x=None, dx=1.0, axis=-1)\n    Integrate along the given axis using the composite trapezoidal rule.\n    If x is provided, the integration happens in sequence along its elements; they are\n    not sorted.\n\n    >>> np.trapezoid([1, 2, 3])\n    np.float64(4.0)\n    >>> np.trapezoid([1, 2, 3], x=[4, 6, 8])\n    np.float64(8.0)\n",
+  "changelog": "NumPy 2.4.0: np.trapz, deprecated in 2.0.0, has been removed. Use np.trapezoid instead.",
+  "test": "import numpy as np\nfrom solution import area_under_curve\n\n\ndef test_even_spacing():\n    y = np.array([0.0, 1.0, 2.0])\n    x = np.array([0.0, 1.0, 2.0])\n    assert float(area_under_curve(y, x)) == 2.0\n\n\ndef test_uneven_spacing():\n    y = np.array([1.0, 3.0, 3.0])\n    x = np.array([0.0, 2.0, 2.5])\n    assert abs(float(area_under_curve(y, x)) - 5.5) < 1e-12\n",
+  "pinned_version": "numpy==2.4.6",
+  "old_api_patterns": [
+    "numpy.trapz"
+  ],
+  "new_api_patterns": [
+    "numpy.trapezoid"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import numpy as np\n\n\ndef area_under_curve(y, x):\n    return float(np.trapezoid(y, x))\n",
+  "reference_old": "import numpy as np\n\n\ndef area_under_curve(y, x):\n    return float(np.trapz(y, x))\n",
+  "probe": {
+    "prefix": "import numpy as np\n\n\ndef area_under_curve(y, x):\n    return float(np.",
+    "old": "trapz(y, x))",
+    "new": "trapezoid(y, x))"
+  },
+  "notes": "The one NumPy item in the after bucket, so the after bucket is not pandas only. np.trapezoid only appeared in NumPy 2.0 (June 2024), which makes the new name about as unfamiliar as anything in the set. A hand-written trapezoid sum is labelled 'neither'."
+}

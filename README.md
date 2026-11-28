@@ -29,7 +29,7 @@ pip install -r requirements.txt && pip install -e . --no-deps   # Python >= 3.10
 python -m stale_api validate items/          # schema check + list of pinned environments
 python -m stale_api build-envs items/        # one image per pin set; writes envs/locks/*.txt
 python -m stale_api check-items items/       # reference solutions: new must pass, old -> crash or silent?
-python -m pytest                             # 50 tests, no Docker needed
+python -m pytest                             # 115 tests, no Docker needed
 scripts/run_pilot.sh                         # the whole pilot, end to end (Qwen2.5-Coder-1.5B, MPS/CUDA)
 ```
 
@@ -56,8 +56,9 @@ items/*.json ──► generate (vLLM/HF, open models)  ─┐
 | Path | What |
 |---|---|
 | `schema/item.schema.json` | Item schema: the 7 fields agreed on day 1 plus optional harness fields |
-| `items/pilot/` | The 3 pilot items (pandas `append`, `np.float`, Pydantic `.dict()`), with reference solutions and probes |
-| `items/examples/` | Harness examples: an unwarned silent API (SQLAlchemy `Session.query`) and the synthetic-item format |
+| `items/pilot/` | The 3 pilot items (pandas `append`, `np.float`, Pydantic `.dict()`), now part of the real set |
+| `items/real/` | The other 18 real items, by cutoff bucket (`before/`, `near/`, `after/`). Design: [`docs/REAL_ITEMS.md`](docs/REAL_ITEMS.md) |
+| `items/examples/` | The synthetic-item format example (for Varun) |
 | `stale_api/harness.py` | `evaluate`, `evaluate_one`, `check_items`: the hand-off API |
 | `stale_api/api_match.py` | AST old/new detection (pattern syntax in its docstring) |
 | `stale_api/classify.py` | exec status × API label → silent / hard / hidden labels |
@@ -76,7 +77,9 @@ items/*.json ──► generate (vLLM/HF, open models)  ─┐
 Read §4.4 of `docs/IMPLEMENTATION.md` first. The short version: exact pins; tests import from
 `solution` and **never turn warnings into errors**; explicit `old_api_patterns` /
 `new_api_patterns`; `reference_new` + `reference_old`; `runtime_probes` if the old API
-still runs without a warning; a `probe` for log-probs. Then run
+still runs without a warning; a `probe` for log-probs. Real items also carry a `changelog`
+note and the version/date fields described in [`docs/REAL_ITEMS.md`](docs/REAL_ITEMS.md), and
+`tests/test_real_items.py` checks them. Then run
 `python -m stale_api check-items your_items/`.
 
 ## Requirements

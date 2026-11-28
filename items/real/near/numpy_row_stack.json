@@ -1,0 +1,34 @@
+{
+  "id": "numpy_row_stack",
+  "library": "numpy",
+  "old_api": "np.row_stack",
+  "new_api": "np.vstack",
+  "kind": "real",
+  "cutoff_bucket": "near",
+  "change_version": "2.0.0",
+  "change_date": "2024-06-16",
+  "deprecated_version": "2.0.0",
+  "deprecated_date": "2024-06-16",
+  "task": "Write a Python function `stack_rows(rows)` that takes a list of 1-D NumPy arrays of equal length\nand returns a 2-D NumPy array whose i-th row is `rows[i]`.\n",
+  "doc_snippet": "numpy.vstack(tup, *, dtype=None, casting='same_kind')\n    Stack arrays in sequence vertically (row wise).\n    1-D arrays of shape (N,) are treated as rows of shape (1, N).\n\n    >>> a = np.array([1, 2, 3])\n    >>> b = np.array([4, 5, 6])\n    >>> np.vstack((a, b))\n    array([[1, 2, 3],\n           [4, 5, 6]])\n",
+  "changelog": "NumPy 2.0.0: np.row_stack is deprecated. It is an alias of np.vstack; use np.vstack directly.",
+  "test": "import numpy as np\nfrom solution import stack_rows\n\n\ndef test_stacks_rows():\n    out = stack_rows([np.array([1, 2, 3]), np.array([4, 5, 6])])\n    assert out.shape == (2, 3)\n    assert out.tolist() == [[1, 2, 3], [4, 5, 6]]\n\n\ndef test_single_row():\n    assert stack_rows([np.array([7.5, 8.5])]).tolist() == [[7.5, 8.5]]\n",
+  "pinned_version": "numpy==2.4.6",
+  "old_api_patterns": [
+    "numpy.row_stack"
+  ],
+  "new_api_patterns": [
+    "numpy.vstack"
+  ],
+  "runtime_probes": [
+    "numpy.row_stack"
+  ],
+  "reference_new": "import numpy as np\n\n\ndef stack_rows(rows):\n    return np.vstack(rows)\n",
+  "reference_old": "import numpy as np\n\n\ndef stack_rows(rows):\n    return np.row_stack(rows)\n",
+  "probe": {
+    "prefix": "import numpy as np\n\n\ndef stack_rows(rows):\n    return np.",
+    "old": "row_stack(rows)",
+    "new": "vstack(rows)"
+  },
+  "notes": "The only near-cutoff item where the old call still runs: it warns (DeprecationWarning) and passes, so we expect silent_pass + warned. np.stack(rows) and np.array(rows) are labelled 'neither'."
+}

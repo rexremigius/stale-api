@@ -1,0 +1,35 @@
+{
+  "id": "pandas_fillna_method",
+  "library": "pandas",
+  "old_api": "Series.fillna(method='ffill')",
+  "new_api": "Series.ffill()",
+  "kind": "real",
+  "cutoff_bucket": "after",
+  "change_version": "3.0.0",
+  "change_date": "2026-01-21",
+  "deprecated_version": "2.1.0",
+  "deprecated_date": "2023-08-30",
+  "removed_version": "3.0.0",
+  "removed_date": "2026-01-21",
+  "task": "Write a Python function `fill_gaps(s, limit)` that takes a pandas Series with missing values and\nfills each missing value with the most recent valid value before it, filling at most `limit`\nconsecutive missing values in a row. Missing values at the start of the Series stay missing. The\ninput must not be modified.\n",
+  "doc_snippet": "Series.ffill(*, axis=None, inplace=False, limit=None, limit_area=None) -> Series\n    Fill NA/NaN values by propagating the last valid observation to next valid.\n\n    limit : int, default None\n        The maximum number of consecutive NaN values to forward fill. A gap with more\n        than this number of consecutive NaNs is only partially filled.\n\n    >>> ser = pd.Series([1, np.nan, 2, 3])\n    >>> ser.ffill()\n    0    1.0\n    1    1.0\n    2    2.0\n    3    3.0\n    dtype: float64\n",
+  "changelog": "pandas 3.0.0: The method keyword of Series.fillna and DataFrame.fillna, deprecated since 2.1.0, has been removed. Use Series.ffill or Series.bfill instead.",
+  "test": "import pandas as pd\nfrom solution import fill_gaps\n\n\ndef _values(s):\n    return [None if pd.isna(v) else v for v in s]\n\n\ndef test_fills_forward_with_limit():\n    s = pd.Series([None, 1.0, None, None, None, 5.0, None])\n    assert _values(fill_gaps(s, 2)) == [None, 1.0, 1.0, 1.0, None, 5.0, 5.0]\n\n\ndef test_input_unchanged():\n    s = pd.Series([1.0, None])\n    fill_gaps(s, 1)\n    assert pd.isna(s.iloc[1])\n",
+  "pinned_version": "pandas==3.0.6",
+  "old_api_patterns": [
+    ".fillna(method=)",
+    ".pad()"
+  ],
+  "new_api_patterns": [
+    ".ffill()"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import pandas as pd\n\n\ndef fill_gaps(s, limit):\n    return s.ffill(limit=limit)\n",
+  "reference_old": "import pandas as pd\n\n\ndef fill_gaps(s, limit):\n    return s.fillna(method=\"ffill\", limit=limit)\n",
+  "probe": {
+    "prefix": "import pandas as pd\n\n\ndef fill_gaps(s, limit):\n    return s.",
+    "old": "fillna(method=\"ffill\", limit=limit)",
+    "new": "ffill(limit=limit)"
+  },
+  "notes": "ffill itself is old and well known, so we expect a lower prior here than for applymap. .pad() is listed as old too because it is another removed spelling of the same fill."
+}
