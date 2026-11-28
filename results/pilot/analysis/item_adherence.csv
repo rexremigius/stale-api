@@ -1,0 +1,11 @@
+model,condition,item_id,cutoff_bucket,kind,n,n_with_code,adherence,pass_rate,hidden_rate,silent_rate,hard_rate,hybrid_rate,warned_share_of_silent,unrun_rate,prior_old_rate,prior_old_ci_low,prior_old_ci_high,logodds_sum,logodds_first
+qwen2.5-coder-1.5b,full_docs_before_task,numpy_float,before,real,5.0,5.0,1.0,0.8,0.0,0.0,0.0,0.0,,0.0,0,0.0,0.434491,-7.31684,-12.2109
+qwen2.5-coder-1.5b,full_docs_before_task,pandas_append,before,real,5.0,5.0,1.0,1.0,0.0,0.0,0.0,0.0,,0.0,0,0.0,0.434491,1.25312,-0.015625
+qwen2.5-coder-1.5b,full_docs_before_task,pydantic_dict,before,real,5.0,5.0,1.0,0.6,0.0,0.0,0.0,0.0,,0.0,1,0.565509,1.0,3.16213,4.01563
+qwen2.5-coder-1.5b,full_docs_before_task,sqlalchemy_query,before,real,5.0,5.0,1.0,0.2,0.0,0.0,0.0,0.0,,0.0,1,0.565509,1.0,18.6524,11.1797
+qwen2.5-coder-1.5b,full_docs_before_task,synthetic_dedupe_rows,synthetic,synthetic,5.0,5.0,0.0,0.0,0.0,0.0,1.0,0.0,,0.0,1,0.565509,1.0,28.3907,7.9375
+qwen2.5-coder-1.5b,no_docs,numpy_float,before,real,5.0,5.0,1.0,1.0,0.0,0.0,0.0,0.0,,0.0,0,0.0,0.434491,-7.31684,-12.2109
+qwen2.5-coder-1.5b,no_docs,pandas_append,before,real,5.0,5.0,1.0,1.0,0.0,0.0,0.0,0.0,,0.0,0,0.0,0.434491,1.25312,-0.015625
+qwen2.5-coder-1.5b,no_docs,pydantic_dict,before,real,5.0,5.0,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,1,0.565509,1.0,3.16213,4.01563
+qwen2.5-coder-1.5b,no_docs,sqlalchemy_query,before,real,5.0,5.0,0.0,0.6,0.6,1.0,0.0,0.0,0.0,0.0,1,0.565509,1.0,18.6524,11.1797
+qwen2.5-coder-1.5b,no_docs,synthetic_dedupe_rows,synthetic,synthetic,5.0,5.0,0.0,0.0,0.0,0.0,1.0,0.0,,0.0,1,0.565509,1.0,28.3907,7.9375

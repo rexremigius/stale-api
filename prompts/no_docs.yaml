@@ -1,0 +1,11 @@
+# Baseline condition, used for prior strength. No documentation at all.
+# The system and instruction wording must stay identical across conditions
+# (Varun's docs templates should reuse it word for word), so the only thing
+# that changes between conditions is the documentation.
+condition: no_docs
+system: |
+  You are an expert Python programmer. Write correct, idiomatic Python code.
+user: |
+  {{task}}
+
+  Reply with a single ```python code block that contains the imports and the function definitions only. Do not include example usage or tests.

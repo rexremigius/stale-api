@@ -1,0 +1,3 @@
+# Installed into every sandbox image next to the item's own pins.
+# Exact pins only; transitive dependencies are frozen into envs/locks/*.txt.
+pytest==9.2.0

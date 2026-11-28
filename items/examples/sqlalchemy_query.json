@@ -1,0 +1,33 @@
+{
+  "id": "sqlalchemy_query",
+  "library": "sqlalchemy",
+  "old_api": "Session.query",
+  "new_api": "select() + Session.scalars",
+  "kind": "real",
+  "cutoff_bucket": "before",
+  "change_version": "2.0.0",
+  "change_date": "2023-01-26",
+  "task": "Write a Python function `get_names(session, model)` using SQLAlchemy. `session` is an open\nSQLAlchemy ORM Session and `model` is a mapped class with integer column `id` and string column\n`name`. Return a list of every row's `name`, ordered by `id` ascending.\n",
+  "doc_snippet": "SQLAlchemy 2.0 ORM querying guide:\nThe Query object (session.query()) is a legacy API. In 2.0 style, build the statement with\nselect() and run it with Session.execute() or Session.scalars():\n\n    >>> from sqlalchemy import select\n    >>> session.scalars(select(User).order_by(User.id)).all()\n    [User(id=1, name='a'), ...]\n",
+  "test": "from sqlalchemy import String, create_engine\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\nfrom solution import get_names\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Person(Base):\n    __tablename__ = \"people\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column(String(50))\n\n\ndef test_names_in_id_order():\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    with Session(engine) as s:\n        s.add_all([Person(id=2, name=\"b\"), Person(id=1, name=\"a\"), Person(id=3, name=\"c\")])\n        s.commit()\n        assert get_names(s, Person) == [\"a\", \"b\", \"c\"]\n",
+  "pinned_version": "sqlalchemy==2.1.8",
+  "old_api_patterns": [
+    ".query()"
+  ],
+  "new_api_patterns": [
+    "sqlalchemy.select",
+    "sqlalchemy.future.select",
+    "sqlalchemy.sql.select"
+  ],
+  "runtime_probes": [
+    "sqlalchemy.orm.Session.query"
+  ],
+  "reference_new": "from sqlalchemy import select\n\n\ndef get_names(session, model):\n    return [row.name for row in session.scalars(select(model).order_by(model.id)).all()]\n",
+  "reference_old": "def get_names(session, model):\n    return [row.name for row in session.query(model).order_by(model.id).all()]\n",
+  "probe": {
+    "prefix": "def get_names(session, model):\n    return [row.name for row in session.",
+    "old": "query(model).order_by(model.id).all()]",
+    "new": "scalars(select(model).order_by(model.id)).all()]"
+  },
+  "notes": "Harness example (Priyan may adopt or drop it). The legacy Query API still runs with no warning, so only the AST check and the runtime probe can see it: the silent, unwarned case."
+}

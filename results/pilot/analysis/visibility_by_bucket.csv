@@ -1,0 +1,4 @@
+model,condition,cutoff_bucket,n_old,hidden_share,silent_share,hard_share,warned_share
+qwen2.5-coder-1.5b,full_docs_before_task,synthetic,5.0,0.0,0.0,1.0,0.0
+qwen2.5-coder-1.5b,no_docs,before,10.0,0.8,1.0,0.0,0.5
+qwen2.5-coder-1.5b,no_docs,synthetic,5.0,0.0,0.0,1.0,0.0

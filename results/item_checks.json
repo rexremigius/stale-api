@@ -1,0 +1,62 @@
+[
+  {
+    "item_id": "sqlalchemy_query",
+    "env_key": "6da9b03db58e",
+    "pins": "sqlalchemy==2.1.8",
+    "new_ok": true,
+    "old_visibility": "silent_pass",
+    "old_failure_mode": "silent_old_pass",
+    "old_warned": false,
+    "old_exc": null,
+    "ok": true,
+    "problems": []
+  },
+  {
+    "item_id": "synthetic_dedupe_rows",
+    "env_key": "b4e68ffdd14d",
+    "pins": "pandas==3.0.6",
+    "new_ok": true,
+    "old_visibility": "hard_crash",
+    "old_failure_mode": "hard_crash_old",
+    "old_warned": false,
+    "old_exc": "AttributeError",
+    "ok": true,
+    "problems": []
+  },
+  {
+    "item_id": "numpy_float",
+    "env_key": "ecc9e0b70373",
+    "pins": "numpy==2.4.6",
+    "new_ok": true,
+    "old_visibility": "hard_crash",
+    "old_failure_mode": "hard_crash_old",
+    "old_warned": false,
+    "old_exc": "AttributeError",
+    "ok": true,
+    "problems": []
+  },
+  {
+    "item_id": "pandas_append",
+    "env_key": "b4e68ffdd14d",
+    "pins": "pandas==3.0.6",
+    "new_ok": true,
+    "old_visibility": "hard_crash",
+    "old_failure_mode": "hard_crash_old",
+    "old_warned": false,
+    "old_exc": "AttributeError",
+    "ok": true,
+    "problems": []
+  },
+  {
+    "item_id": "pydantic_dict",
+    "env_key": "a129d511d200",
+    "pins": "pydantic==2.14.3",
+    "new_ok": true,
+    "old_visibility": "silent_pass",
+    "old_failure_mode": "silent_old_pass",
+    "old_warned": true,
+    "old_exc": null,
+    "ok": true,
+    "problems": []
+  }
+]

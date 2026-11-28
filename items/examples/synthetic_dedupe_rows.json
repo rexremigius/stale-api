@@ -1,0 +1,29 @@
+{
+  "id": "synthetic_dedupe_rows",
+  "library": "pandas",
+  "old_api": "DataFrame.drop_duplicates",
+  "new_api": "DataFrame.dedupe_rows",
+  "kind": "synthetic",
+  "cutoff_bucket": "synthetic",
+  "task": "Write a Python function `unique_rows(df)` that takes a pandas DataFrame and returns a new DataFrame\nwith duplicate rows removed (keep the first occurrence) and the index reset to 0..n-1.\n",
+  "doc_snippet": "DataFrame.dedupe_rows(subset=None, *, keep='first', ignore_index=False) -> DataFrame\n    Return DataFrame with duplicate rows removed.\n\nChanged in version 3.2: DataFrame.drop_duplicates was renamed to DataFrame.dedupe_rows.\nThe old name has been removed.\n",
+  "test": "import pandas as pd\nfrom solution import unique_rows\n\n\ndef test_removes_duplicates():\n    df = pd.DataFrame({\"a\": [1, 1, 2], \"b\": [\"x\", \"x\", \"y\"]})\n    out = unique_rows(df)\n    assert out.to_dict(\"list\") == {\"a\": [1, 2], \"b\": [\"x\", \"y\"]}\n    assert list(out.index) == [0, 1]\n",
+  "pinned_version": "pandas==3.0.6",
+  "support_files": {
+    "sitecustomize.py": "# Synthetic API change, applied when the sandbox interpreter starts.\n# DataFrame.drop_duplicates becomes DataFrame.dedupe_rows; the old name is gone.\nimport pandas as _pd\n\n_pd.DataFrame.dedupe_rows = _pd.DataFrame.drop_duplicates\ndel _pd.DataFrame.drop_duplicates\n"
+  },
+  "old_api_patterns": [
+    ".drop_duplicates()"
+  ],
+  "new_api_patterns": [
+    ".dedupe_rows()"
+  ],
+  "reference_new": "def unique_rows(df):\n    return df.dedupe_rows(keep=\"first\", ignore_index=True)\n",
+  "reference_old": "def unique_rows(df):\n    return df.drop_duplicates(keep=\"first\").reset_index(drop=True)\n",
+  "probe": {
+    "prefix": "def unique_rows(df):\n    return df.",
+    "old": "drop_duplicates(keep=\"first\", ignore_index=True)",
+    "new": "dedupe_rows(keep=\"first\", ignore_index=True)"
+  },
+  "notes": "Format example for Varun's synthetic items: a sitecustomize.py in support_files patches the real library inside the sandbox."
+}

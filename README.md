@@ -1,2 +1,86 @@
 # stale-api
 Do code LLMs follow the docs you give them, or the APIs they memorized?
+
+CS6180 final project (Rex Remigius Stephen Jothi, Priyan Baskar, Varun Mandepudi). This repo holds the
+benchmark items, the sandboxed eval harness, open-model generation, prior-strength
+scoring, and the analysis plots. **Design and method details: [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md).**
+
+## What the harness gives you
+
+Give it an item (JSON) and a model completion. It runs the code in a locked-down Docker
+container with that item's exact library versions and returns:
+
+- `passed`: did the item's tests pass
+- `api_label`: `new` / `old` / `hybrid` / `neither` (AST check plus runtime evidence)
+- `old_api_outcome`: **silent vs. hard**. `silent_pass` means the old API ran and the tests passed, so it's hidden. `silent_wrong` means it ran but the result was wrong. `hard_crash` means the old API raised. Plus `warned`, which says whether a deprecation warning fired.
+- `failure_mode`: a single label for tables (`adherent_pass`, `silent_old_pass`, `hard_crash_old`, ...)
+
+```python
+from stale_api.harness import evaluate_one
+rec = evaluate_one("items/pilot/pydantic_dict.json", model_output_text)
+rec["passed"], rec["api_label"], rec["old_api_outcome"], rec["warned"]
+# (True, 'old', 'silent_pass', True)  <- tests pass, but the model used deprecated .dict()
+```
+
+## Quick start
+
+```bash
+pip install -r requirements.txt && pip install -e . --no-deps   # Python >= 3.10; Docker running
+python -m stale_api validate items/          # schema check + list of pinned environments
+python -m stale_api build-envs items/        # one image per pin set; writes envs/locks/*.txt
+python -m stale_api check-items items/       # reference solutions: new must pass, old -> crash or silent?
+python -m pytest                             # 50 tests, no Docker needed
+scripts/run_pilot.sh                         # the whole pilot, end to end (Qwen2.5-Coder-1.5B, MPS/CUDA)
+```
+
+GPU runs (vLLM) use [`notebooks/colab_open_models.ipynb`](notebooks/colab_open_models.ipynb). Bring the
+generation JSONL back to a machine with Docker for `eval`.
+
+## Pipeline
+
+```
+items/*.json ──► generate (vLLM/HF, open models)  ─┐
+              └► API runs (Varun, hosted models)  ─┴► generations.jsonl
+                                                        │
+             eval: Docker sandbox, pinned per item ◄────┘
+                                                        │
+                                                        ▼
+                             eval.jsonl ──► prior (old-API rate, log-probs) ──► prior.csv
+                                   └───────────────► analyze ◄─────────────────────┘
+                                                        │
+                                       tables + fig_adherence_vs_prior, fig_failure_modes
+```
+
+## Repo layout
+
+| Path | What |
+|---|---|
+| `schema/item.schema.json` | Item schema: the 7 fields agreed on day 1 plus optional harness fields |
+| `items/pilot/` | The 3 pilot items (pandas `append`, `np.float`, Pydantic `.dict()`), with reference solutions and probes |
+| `items/examples/` | Harness examples: an unwarned silent API (SQLAlchemy `Session.query`) and the synthetic-item format |
+| `stale_api/harness.py` | `evaluate`, `evaluate_one`, `check_items`: the hand-off API |
+| `stale_api/api_match.py` | AST old/new detection (pattern syntax in its docstring) |
+| `stale_api/classify.py` | exec status × API label → silent / hard / hidden labels |
+| `stale_api/sandbox.py`, `sandbox_runtime/` | Docker runner; in-container runner + pytest plugin (exceptions, warnings, runtime probes) |
+| `stale_api/envs.py`, `docker/`, `envs/locks/` | Pinned environments: digest-pinned base, exact pins, full lock files |
+| `stale_api/generate.py`, `stale_api/lm.py` | Open-model sampling (vLLM / HF), resumable |
+| `stale_api/prior.py` | Prior strength: no-docs old-API rate (Wilson CI) + teacher-forced log-odds |
+| `stale_api/analysis.py` | Summary tables and figures |
+| `stale_api/prompts.py`, `prompts/` | Prompt templates (`no_docs`; docs-condition templates are Varun's) |
+| `configs/models.yaml` | **Verified** model IDs, HF revisions, cutoffs, thinking settings |
+| `configs/generation.yaml` | Shared sampling settings |
+| `results/pilot/` | Pilot outputs: generations, eval records, prior CSV, figures |
+
+## Adding items (Priyan, Varun)
+
+Read §4.4 of `docs/IMPLEMENTATION.md` first. The short version: exact pins; tests import from
+`solution` and **never turn warnings into errors**; explicit `old_api_patterns` /
+`new_api_patterns`; `reference_new` + `reference_old`; `runtime_probes` if the old API
+still runs without a warning; a `probe` for log-probs. Then run
+`python -m stale_api check-items your_items/`.
+
+## Requirements
+
+- `requirements.txt`: host side (harness, analysis, local HF runs), exact tested versions
+- `requirements-gpu.txt`: Colab / GPU (`vllm==0.33.0`)
+- Sandbox library versions are pinned per item and frozen in `envs/locks/`

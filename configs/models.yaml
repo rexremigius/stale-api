@@ -1,0 +1,109 @@
+# Model registry. Every identifier below was checked on 2026-11-28 against the
+# source listed in `sources:` (see docs/IMPLEMENTATION.md §2 for the full table).
+# Open-weight models are pinned to a Hugging Face commit (`revision`), so a later
+# push to the repo can't change our results. Hosted models can't be pinned to a
+# commit, so we record the exact model string and the date of every run.
+
+open_models:
+  # ---- Qwen2.5-Coder size sweep (Rex) ----------------------------------------
+  qwen2.5-coder-1.5b:
+    hf_id: Qwen/Qwen2.5-Coder-1.5B-Instruct
+    revision: 2e1fd397ee46e1388853d2af2c993145b0f1098a
+    family: qwen2.5-coder
+    params_b: 1.5
+    cutoff: "unstated (code data: GitHub repos created before 2024-02)"
+    chat_template_kwargs: {}
+    min_gpu: "T4 16GB (bf16 -> use float16 on T4)"
+  qwen2.5-coder-7b:
+    hf_id: Qwen/Qwen2.5-Coder-7B-Instruct
+    revision: c03e6d358207e414f1eca0bb1891e29f1db0e242
+    family: qwen2.5-coder
+    params_b: 7
+    cutoff: "unstated (code data: GitHub repos created before 2024-02)"
+    chat_template_kwargs: {}
+    min_gpu: "L4 24GB / A100"
+  qwen2.5-coder-32b:
+    hf_id: Qwen/Qwen2.5-Coder-32B-Instruct
+    revision: 381fc969f78efac66bc87ff7ddeadb7e73c218a7
+    family: qwen2.5-coder
+    params_b: 32
+    cutoff: "unstated (code data: GitHub repos created before 2024-02)"
+    chat_template_kwargs: {}
+    min_gpu: "A100 80GB or H100 (bf16). Do not swap in AWQ without flagging it: quantization changes the model."
+    optional: true
+
+  # ---- Gemma 4 size sweep (self-hosted sizes) --------------------------------
+  # Thinking is off by default in the Gemma 4 chat template; we still pass it
+  # explicitly so the setting is recorded. With thinking off, 12B/26B/31B still
+  # print an empty thought block; extract.py ignores everything outside the
+  # ```python fence.
+  gemma-4-e2b:
+    hf_id: google/gemma-4-E2B-it
+    revision: 4adf15748de9e1a0097b6274cee9c15836c41c37
+    family: gemma-4
+    params_b: 2   # "effective" 2B
+    cutoff: "2025-01 (model card: pre-training data cutoff January 2025)"
+    chat_template_kwargs: {enable_thinking: false}
+    min_vllm: "0.19.0"
+  gemma-4-e4b:
+    hf_id: google/gemma-4-E4B-it
+    revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    family: gemma-4
+    params_b: 4
+    cutoff: "2025-01 (model card)"
+    chat_template_kwargs: {enable_thinking: false}
+    min_vllm: "0.19.0"
+  gemma-4-12b:
+    hf_id: google/gemma-4-12B-it
+    revision: 43c9d014b231474fa7212dbb48a762566c2b255d
+    family: gemma-4
+    params_b: 12
+    cutoff: "2025-01 (model card)"
+    chat_template_kwargs: {enable_thinking: false}
+    min_vllm: "0.23.0"   # "12B Unified" architecture (Gemma4UnifiedForConditionalGeneration)
+    note: "Different architecture from E2B/E4B/31B (encoder-free 'Unified'). Report that next to the size sweep."
+  gemma-4-31b:
+    hf_id: google/gemma-4-31B-it
+    revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+    family: gemma-4
+    params_b: 31
+    cutoff: "2025-01 (model card)"
+    chat_template_kwargs: {enable_thinking: false}
+    min_vllm: "0.19.0"
+    note: "Self-host only if an 80GB GPU is free; otherwise use the hosted entry below. Self-hosting is the only way to get log-probs for 31B."
+
+hosted_models:
+  # Varun runs these. Kept here so the whole team uses one set of strings.
+  gemma-4-31b-api:
+    provider: google-ai-studio
+    model: gemma-4-31b-it            # Gemini API `model=` string (lowercase)
+    fallback:
+      provider: openrouter
+      model: google/gemma-4-31b-it   # use the paid slug: only it lists `logprobs`. The `:free` variant has stricter rate limits.
+    family: gemma-4
+    params_b: 31
+    cutoff: "2025-01 (model card)"
+    thinking: {thinking_level: minimal}   # 'minimal' = thinking off for Gemma on the Gemini API
+  gemini-3.1-flash-lite:
+    provider: google-ai-studio
+    model: gemini-3.1-flash-lite     # stable/GA since 2026-05-07; the -preview id was shut down 2026-05-25
+    batch: true                      # supported in the Batch API
+    fallback:
+      provider: openrouter
+      model: google/gemini-3.1-flash-lite
+    family: gemini-3.1
+    cutoff: "2025-01 (inferred: the Flash-Lite card defers to the Gemini 3 Pro card, which says January 2025)"
+    thinking: {thinking_level: minimal}   # cannot be fully disabled; 'minimal' is the floor and the default
+    logprobs: false                  # not confirmed for 3.x models; don't rely on them
+    shutdown: "2027-05-07"
+
+sources:
+  hf_api: "https://huggingface.co/api/models/<repo> (sha field), checked 2026-11-28"
+  gemma_on_gemini_api: "https://gemma.ai/deployment/gemini-api/"
+  openrouter_models: "https://openrouter.ai/api/v1/models"
+  flash_lite: "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite"
+  deprecations: "https://aistudio.google.com/docs/deprecations"
+  thinking: "https://aistudio.google.com/docs/thinking"
+  flash_lite_card: "https://deepmind.google/models/model-cards/gemini-3-1-flash-lite/"
+  vllm_releases: "https://github.com/vllm-project/vllm/releases"
+  qwen_coder_report: "https://arxiv.org/abs/2409.12186"

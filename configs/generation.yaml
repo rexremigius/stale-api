@@ -1,0 +1,11 @@
+# Shared sampling settings. Open and hosted models use the same values so the
+# only thing that differs across runs is the model and the prompt condition.
+n_samples: 5
+temperature: 0.7
+top_p: 0.95
+max_tokens: 1024
+seed: 6180
+# vLLM engine settings (open models)
+max_model_len: 8192
+dtype: bfloat16          # T4 has no bf16; generate.py falls back to float16 there
+gpu_memory_utilization: 0.90

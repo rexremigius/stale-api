@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rexremigius/stale-api/schema/item.schema.json",
+  "title": "stale-api benchmark item",
+  "description": "One task about one breaking API change. The first seven required fields are the schema agreed on day 1. Everything else is optional and adds harness features.",
+  "type": "object",
+  "required": ["library", "old_api", "new_api", "task", "doc_snippet", "test", "pinned_version"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+$",
+      "description": "Unique item id. Defaults to the file name stem."
+    },
+    "library": {"type": "string", "minLength": 1},
+    "old_api": {"type": "string", "minLength": 1, "description": "Human-readable old API, e.g. 'DataFrame.append'."},
+    "new_api": {"type": "string", "minLength": 1, "description": "Human-readable new API, e.g. 'pd.concat'."},
+    "task": {"type": "string", "minLength": 1, "description": "Task prompt. Must name the function(s) the test imports from `solution`."},
+    "doc_snippet": {"type": "string", "description": "Current documentation excerpt shown in docs conditions."},
+    "test": {"type": "string", "minLength": 1, "description": "pytest source. Imports the model's code with `from solution import ...`."},
+    "pinned_version": {
+      "description": "Exact pins for the sandbox, e.g. 'pandas==3.0.6' or ['pandas==3.0.6', 'numpy==2.4.6']. Ranges are rejected.",
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "array", "items": {"type": "string"}, "minItems": 1}
+      ]
+    },
+    "kind": {"enum": ["real", "synthetic"], "default": "real"},
+    "cutoff_bucket": {"enum": ["before", "near", "after", "synthetic"]},
+    "change_version": {"type": "string", "description": "Library version that made the change, e.g. '2.0.0'."},
+    "change_date": {"type": "string", "description": "ISO date of that release, e.g. '2023-04-03'."},
+    "old_api_patterns": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "AST patterns for the old API. See docs/IMPLEMENTATION.md#api-patterns. Derived from old_api if missing."
+    },
+    "new_api_patterns": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "AST patterns for the new API. Derived from new_api if missing."
+    },
+    "runtime_probes": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Dotted paths of old-API callables to watch at runtime, e.g. 'pydantic.BaseModel.dict'. A call from the model's code is logged even when it raises no warning."
+    },
+    "support_files": {
+      "type": "object",
+      "additionalProperties": {"type": "string"},
+      "description": "Extra files written next to solution.py (relative path to content). Use these for synthetic libraries or a sitecustomize.py shim."
+    },
+    "reference_new": {"type": "string", "description": "A correct solution that uses the new API. `check-items` requires it to pass."},
+    "reference_old": {"type": "string", "description": "A solution written the old way. `check-items` uses it to record whether the old API crashes or fails silently."},
+    "probe": {
+      "type": "object",
+      "required": ["prefix", "old", "new"],
+      "properties": {
+        "prefix": {"type": "string", "description": "Code the model is forced to have written right before the call."},
+        "old": {"type": "string", "description": "Continuation that uses the old API."},
+        "new": {"type": "string", "description": "Continuation that uses the new API."}
+      },
+      "additionalProperties": false,
+      "description": "Teacher-forced log-probability probe for prior strength (open models only)."
+    },
+    "timeout_s": {"type": "number", "exclusiveMinimum": 0, "maximum": 300},
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": true
+}

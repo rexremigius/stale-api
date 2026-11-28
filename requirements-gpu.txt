@@ -1,0 +1,7 @@
+# Colab / GPU box for vLLM serving of the open models (Qwen2.5-Coder, Gemma 4).
+# vLLM 0.33.0 (2026-11-02) is the newest release that is more than two weeks old.
+# It covers Gemma 4 12B "Unified", which needs >= 0.23.0. vLLM pins its own
+# torch/transformers; generate.py writes the resolved versions into every record.
+vllm==0.33.0
+pyyaml==6.0.3
+jsonschema==4.25.0

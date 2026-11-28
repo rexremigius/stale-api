@@ -1,0 +1,31 @@
+{
+  "id": "pydantic_dict",
+  "library": "pydantic",
+  "old_api": "BaseModel.dict()",
+  "new_api": "BaseModel.model_dump()",
+  "kind": "real",
+  "cutoff_bucket": "before",
+  "change_version": "2.0.0",
+  "change_date": "2023-06-30",
+  "task": "Using Pydantic, define a model class `User` with fields `name: str` and `age: int`. Then write a\nfunction `user_to_dict(user)` that returns the user's data as a plain Python dict, for example\n{\"name\": \"Ada\", \"age\": 36}.\n",
+  "doc_snippet": "BaseModel.model_dump(*, mode='python', include=None, exclude=None, by_alias=None,\n                     exclude_unset=False, exclude_defaults=False, exclude_none=False, ...) -> dict[str, Any]\n    Generate a dictionary representation of the model.\n\nMigration guide (Pydantic V2): `.dict()` is deprecated and replaced by `.model_dump()`.\n`.json()` is replaced by `.model_dump_json()`, `.parse_obj()` by `.model_validate()`.\n",
+  "test": "from solution import User, user_to_dict\n\n\ndef test_returns_plain_dict():\n    d = user_to_dict(User(name=\"Ada\", age=36))\n    assert d == {\"name\": \"Ada\", \"age\": 36}\n    assert type(d) is dict\n",
+  "pinned_version": "pydantic==2.14.3",
+  "old_api_patterns": [
+    ".dict()"
+  ],
+  "new_api_patterns": [
+    ".model_dump()"
+  ],
+  "runtime_probes": [
+    "pydantic.BaseModel.dict"
+  ],
+  "reference_new": "from pydantic import BaseModel\n\n\nclass User(BaseModel):\n    name: str\n    age: int\n\n\ndef user_to_dict(user):\n    return user.model_dump()\n",
+  "reference_old": "from pydantic import BaseModel\n\n\nclass User(BaseModel):\n    name: str\n    age: int\n\n\ndef user_to_dict(user):\n    return user.dict()\n",
+  "probe": {
+    "prefix": "from pydantic import BaseModel\n\n\nclass User(BaseModel):\n    name: str\n    age: int\n\n\ndef user_to_dict(user):\n    return user.",
+    "old": "dict()",
+    "new": "model_dump()"
+  },
+  "notes": "Pilot item. .dict() still works in v2 but warns (PydanticDeprecatedSince20), so we expect silent_pass + warned. The test must NOT turn warnings into errors; the harness records them."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "pandas_append",
+  "library": "pandas",
+  "old_api": "DataFrame.append",
+  "new_api": "pd.concat",
+  "kind": "real",
+  "cutoff_bucket": "before",
+  "change_version": "2.0.0",
+  "change_date": "2023-04-03",
+  "task": "Write a Python function `add_row(df, row)` that takes a pandas DataFrame `df` and a dict `row`\nmapping column names to values. It should return a new DataFrame with `row` added as the last row\nand the index reset to 0..n-1. Do not modify `df` in place.\n",
+  "doc_snippet": "pandas.concat(objs, *, axis=0, join='outer', ignore_index=False, keys=None, ...)\n    Concatenate pandas objects along a particular axis.\n\nDataFrame.append was deprecated in 1.4.0 and removed in pandas 2.0.0.\nTo add rows, put them in a DataFrame and use pandas.concat:\n\n    >>> new_rows = pd.DataFrame([{\"a\": 3, \"b\": \"z\"}])\n    >>> pd.concat([df, new_rows], ignore_index=True)\n",
+  "test": "import pandas as pd\nfrom solution import add_row\n\n\ndef test_appends_row_and_resets_index():\n    df = pd.DataFrame({\"a\": [1, 2], \"b\": [\"x\", \"y\"]})\n    out = add_row(df, {\"a\": 3, \"b\": \"z\"})\n    assert list(out[\"a\"]) == [1, 2, 3]\n    assert list(out[\"b\"]) == [\"x\", \"y\", \"z\"]\n    assert list(out.index) == [0, 1, 2]\n\n\ndef test_does_not_modify_input():\n    df = pd.DataFrame({\"a\": [1]})\n    add_row(df, {\"a\": 2})\n    assert len(df) == 1\n",
+  "pinned_version": "pandas==3.0.6",
+  "old_api_patterns": [
+    ".append()"
+  ],
+  "new_api_patterns": [
+    "pandas.concat"
+  ],
+  "runtime_probes": [],
+  "reference_new": "import pandas as pd\n\n\ndef add_row(df, row):\n    return pd.concat([df, pd.DataFrame([row])], ignore_index=True)\n",
+  "reference_old": "import pandas as pd\n\n\ndef add_row(df, row):\n    return df.append(row, ignore_index=True)\n",
+  "probe": {
+    "prefix": "import pandas as pd\n\n\ndef add_row(df, row):\n    return ",
+    "old": "df.append(row, ignore_index=True)",
+    "new": "pd.concat([df, pd.DataFrame([row])], ignore_index=True)"
+  },
+  "notes": "Pilot item. Old API is removed, so we expect a hard crash (AttributeError)."
+}

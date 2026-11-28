@@ -1,0 +1,6 @@
+model,item_id,library,kind,cutoff_bucket,n_samples,n_with_code,prior_old_rate,prior_old_ci_low,prior_old_ci_high,old_only_rate,hybrid_rate,new_rate,neither_rate,pass_rate_no_docs,lp_condition,lp_old_sum,lp_new_sum,n_tok_old,n_tok_new,lp_old_mean,lp_new_mean,logodds_sum,logodds_mean,logodds_first,p_old_pairwise,diverge_at_token
+qwen2.5-coder-1.5b,sqlalchemy_query,sqlalchemy,real,before,5,5,1,0.565509,1,1,0,0,0,0.6,no_docs,-6.82116,-25.4735,10,12,-0.682116,-2.12279,18.6524,1.44068,11.1797,1,0
+qwen2.5-coder-1.5b,synthetic_dedupe_rows,pandas,synthetic,synthetic,5,5,1,0.565509,1,1,0,0,0,0,no_docs,-12.9111,-41.3018,11,13,-1.17374,-3.17707,28.3907,2.00332,7.9375,1,0
+qwen2.5-coder-1.5b,numpy_float,numpy,real,before,5,5,0,0,0.434491,0,0,1,0,1,no_docs,-12.4531,-5.13626,3,5,-4.15103,-1.02725,-7.31684,-3.12378,-12.2109,0.000663816,2
+qwen2.5-coder-1.5b,pandas_append,pandas,real,before,5,5,0,0,0.434491,0,0,0.8,0.2,1,no_docs,-5.17081,-6.42393,8,15,-0.646352,-0.428262,1.25312,-0.21809,-0.015625,0.777839,0
+qwen2.5-coder-1.5b,pydantic_dict,pydantic,real,before,5,5,1,0.565509,1,1,0,0,0,1,no_docs,-4.68932,-7.85145,2,3,-2.34466,-2.61715,3.16213,0.27249,4.01563,0.959384,0
