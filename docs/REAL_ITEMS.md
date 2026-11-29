@@ -153,9 +153,12 @@ same results there as in Rex's Docker run (`results/item_checks.json`).
    `new_api_fail`, `silent_old_pass`, and so on.
 5. `python -m pytest`: 115 tests pass, including 65 new ones in `tests/test_real_items.py`.
 
-**Still to do with Docker:** run `python -m stale_api check-items items/ --out results/item_checks.json`
-on a machine with Docker and commit the refreshed table. The host check pins the same package
-versions, but it isn't the Linux sandbox, so the committed table should come from Docker.
+**Docker check: done (2026-11-28, Rex).** `python -m stale_api check-items items/ --out results/item_checks.json`
+in the Linux sandbox gave the same visibility for all 22 items as the host check above, and the
+runtime probes fired on all four silent items. `results/item_checks.json` is that run. The same
+pass added the other stale spellings to two items (`@root_validator` for `pydantic_validator`,
+the sibling `Index.is_*` checks for `pandas_index_is_numeric`). Before that, those answers were
+labelled `neither`. See each item's `notes`.
 
 ## 6. Known gaps
 
