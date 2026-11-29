@@ -9,7 +9,7 @@ Output: one JSON line per sample:
   finish_reason, n_tokens, prompt_sha, sampling{...}, backend{...}, created
 
 Re-running with the same --out skips (item, condition) pairs that already
-have all their samples, so a dropped Colab session can pick up where it stopped.
+have all their samples, so an interrupted run can pick up where it stopped.
 """
 
 from __future__ import annotations

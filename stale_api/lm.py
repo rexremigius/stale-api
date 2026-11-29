@@ -12,12 +12,39 @@ rest of the package works on a laptop without a GPU.
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass, field
 from typing import Any
 
 import yaml
 
 from .paths import CONFIG_DIR
+
+
+def resolve_dtype(requested: str | None, configured: str, device: str,
+                  capability: tuple[int, int] | None = None, gpu_name: str = "") -> str:
+    """Pick the weight dtype. An explicit --dtype always wins.
+
+    Otherwise use the configured dtype, except: CPU gets float32, and a CUDA GPU
+    below compute capability 8.0 (T4, V100) gets float16 instead of bfloat16.
+    We check the capability directly because torch.cuda.is_bf16_supported()
+    also counts emulated bf16 and returns True on a T4, which vLLM rejects.
+    """
+    if requested:
+        return requested
+    if device == "cpu":
+        return "float32"
+    if configured == "bfloat16" and device == "cuda" and capability is not None and tuple(capability) < (8, 0):
+        print(f"[stale-api] {gpu_name or 'this GPU'} (compute capability {capability[0]}.{capability[1]}) has no "
+              "native bfloat16; using float16. The dtype is recorded in each output record.", file=sys.stderr)
+        return "float16"
+    return configured
+
+
+def _cuda_capability(torch) -> tuple[tuple[int, int] | None, str]:
+    if not torch.cuda.is_available():
+        return None, ""
+    return tuple(torch.cuda.get_device_capability()), torch.cuda.get_device_name()
 
 
 def load_model_config(key: str) -> dict[str, Any]:
@@ -69,9 +96,8 @@ class VLLMBackend(Backend):
         import vllm
         from vllm import LLM
 
-        dt = dtype or gen_cfg.get("dtype", "bfloat16")
-        if dt == "bfloat16" and torch.cuda.is_available() and not torch.cuda.is_bf16_supported():
-            dt = "float16"  # e.g. T4
+        cap, gpu_name = _cuda_capability(torch)
+        dt = resolve_dtype(dtype, gen_cfg.get("dtype", "bfloat16"), "cuda", cap, gpu_name)
         self.dtype = dt
         self.llm = LLM(
             model=model_cfg["hf_id"],
@@ -128,12 +154,8 @@ class HFBackend(Backend):
         if device is None:
             device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
         self.device = device
-        if dtype is None:
-            dtype = gen_cfg.get("dtype", "bfloat16")
-            if device == "cuda" and not torch.cuda.is_bf16_supported():
-                dtype = "float16"
-            if device == "cpu":
-                dtype = "float32"
+        cap, gpu_name = _cuda_capability(torch) if device == "cuda" else (None, "")
+        dtype = resolve_dtype(dtype, gen_cfg.get("dtype", "bfloat16"), device, cap, gpu_name)
         self.dtype = dtype
         rev = model_cfg.get("revision")
         self.tokenizer = AutoTokenizer.from_pretrained(model_cfg["hf_id"], revision=rev)
@@ -144,6 +166,8 @@ class HFBackend(Backend):
             from transformers import AutoModelForImageTextToText  # Gemma 4 checkpoints are multimodal
 
             self.model = AutoModelForImageTextToText.from_pretrained(model_cfg["hf_id"], **kwargs)
+        # Load on CPU, then move. .to() swaps parameters one at a time, so peak memory stays near
+        # one copy. Don't use device_map="mps": torch 2.14's parallel MPS cast segfaults on load.
         self.model.to(device).eval()
         torch.manual_seed(seed)
         self.transformers_version = transformers.__version__
