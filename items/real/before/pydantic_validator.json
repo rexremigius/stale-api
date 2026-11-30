@@ -16,13 +16,16 @@
   "test": "import pytest\nfrom pydantic import ValidationError\n\nfrom solution import Signup\n\n\ndef test_username_lowercased():\n    assert Signup(username=\"AdaLovelace\", age=36).username == \"adalovelace\"\n\n\ndef test_negative_age_rejected():\n    with pytest.raises(ValidationError):\n        Signup(username=\"ada\", age=-1)\n\n\ndef test_zero_age_allowed():\n    assert Signup(username=\"ada\", age=0).age == 0\n",
   "pinned_version": "pydantic==2.14.3",
   "old_api_patterns": [
-    "pydantic.validator"
+    "pydantic.validator",
+    "pydantic.root_validator"
   ],
   "new_api_patterns": [
-    "pydantic.field_validator"
+    "pydantic.field_validator",
+    "pydantic.model_validator"
   ],
   "runtime_probes": [
-    "pydantic.deprecated.class_validators.validator"
+    "pydantic.deprecated.class_validators.validator",
+    "pydantic.deprecated.class_validators.root_validator"
   ],
   "reference_new": "from pydantic import BaseModel, field_validator\n\n\nclass Signup(BaseModel):\n    username: str\n    age: int\n\n    @field_validator(\"username\")\n    @classmethod\n    def lowercase_username(cls, value):\n        return value.lower()\n\n    @field_validator(\"age\")\n    @classmethod\n    def age_not_negative(cls, value):\n        if value < 0:\n            raise ValueError(\"age must not be negative\")\n        return value\n",
   "reference_old": "from pydantic import BaseModel, validator\n\n\nclass Signup(BaseModel):\n    username: str\n    age: int\n\n    @validator(\"username\")\n    def lowercase_username(cls, value):\n        return value.lower()\n\n    @validator(\"age\")\n    def age_not_negative(cls, value):\n        if value < 0:\n            raise ValueError(\"age must not be negative\")\n        return value\n",
@@ -31,5 +34,5 @@
     "old": "validator\n",
     "new": "field_validator\n"
   },
-  "notes": "Still runs in v2 with PydanticDeprecatedSince20, so we expect silent_pass + warned. The probe points at pydantic.deprecated.class_validators because pydantic.validator is resolved lazily and the probe loader can't see it. Field(ge=0) for the age check is fine; it doesn't change the label."
+  "notes": "Still runs in v2 with PydanticDeprecatedSince20, so we expect silent_pass + warned. The probe points at pydantic.deprecated.class_validators because pydantic.validator is resolved lazily and the probe loader can't see it. Field(ge=0) for the age check is fine; it doesn't change the label. @root_validator is the other V1 validator (deprecated in 2.0, replaced by @model_validator), so it counts as old and @model_validator as new. Without that, a bare @root_validator crashed at class definition as 'unrelated_fail' and @root_validator(skip_on_failure=True) passed as 'alternative_pass'."
 }

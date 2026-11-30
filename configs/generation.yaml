@@ -7,5 +7,5 @@ max_tokens: 1024
 seed: 6180
 # vLLM engine settings (open models)
 max_model_len: 8192
-dtype: bfloat16          # T4 has no bf16; generate.py falls back to float16 there
+dtype: bfloat16          # GPUs below compute capability 8.0 (T4, V100) fall back to float16; see lm.resolve_dtype
 gpu_memory_utilization: 0.90

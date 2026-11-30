@@ -29,18 +29,28 @@ pip install -r requirements.txt && pip install -e . --no-deps   # Python >= 3.10
 python -m stale_api validate items/          # schema check + list of pinned environments
 python -m stale_api build-envs items/        # one image per pin set; writes envs/locks/*.txt
 python -m stale_api check-items items/       # reference solutions: new must pass, old -> crash or silent?
-python -m pytest                             # 115 tests, no Docker needed
+python -m pytest                             # 132 tests, no Docker needed
 scripts/run_pilot.sh                         # the whole pilot, end to end (Qwen2.5-Coder-1.5B, MPS/CUDA)
 ```
 
-GPU runs (vLLM) use [`notebooks/colab_open_models.ipynb`](notebooks/colab_open_models.ipynb). Bring the
-generation JSONL back to a machine with Docker for `eval`.
+## Running models
+
+| Model | Where | How |
+|---|---|---|
+| Qwen2.5-Coder 1.5B, 7B (and Gemma 4 E2B/E4B if we run them) | Apple-silicon Mac, 24 GB (HF, MPS, float16, pinned HF revision) | `scripts/run_open_model.sh <model>`: generate → log-probs → eval (Docker) → prior table |
+| Qwen2.5-Coder 32B | OpenRouter | `python -m stale_api api-generate --model qwen2.5-coder-32b-api ...`, then `eval` and `prior --evals` |
+| Gemma 4 31B, Gemini 3.1 Flash-Lite | Hosted APIs (Varun) | `api-generate` works for their OpenRouter entries too |
+
+`api-generate` needs `OPENROUTER_API_KEY` in the environment, writes the same records as `generate`,
+resumes after interruptions, and records which provider (and quantization) served each sample.
+Run it with `--dry-run` first: it shows the request, the allowed endpoints and a cost estimate.
+Hosted models get the behavioral prior only (no log-probs). Details: `docs/IMPLEMENTATION.md` §2.4.
 
 ## Pipeline
 
 ```
-items/*.json ──► generate (vLLM/HF, open models)  ─┐
-              └► API runs (Varun, hosted models)  ─┴► generations.jsonl
+items/*.json ──► generate (HF on the Mac, open models) ─┐
+              └► api-generate (OpenRouter, big models)  ─┴► generations.jsonl
                                                         │
              eval: Docker sandbox, pinned per item ◄────┘
                                                         │
@@ -64,7 +74,9 @@ items/*.json ──► generate (vLLM/HF, open models)  ─┐
 | `stale_api/classify.py` | exec status × API label → silent / hard / hidden labels |
 | `stale_api/sandbox.py`, `sandbox_runtime/` | Docker runner; in-container runner + pytest plugin (exceptions, warnings, runtime probes) |
 | `stale_api/envs.py`, `docker/`, `envs/locks/` | Pinned environments: digest-pinned base, exact pins, full lock files |
-| `stale_api/generate.py`, `stale_api/lm.py` | Open-model sampling (vLLM / HF), resumable |
+| `stale_api/generate.py`, `stale_api/lm.py` | Open-model sampling (HF on the Mac; vLLM on a CUDA GPU), resumable |
+| `stale_api/api_generate.py` | Hosted-model sampling through OpenRouter, same output records, resumable |
+| `scripts/run_open_model.sh` | One open model end to end on the Mac |
 | `stale_api/prior.py` | Prior strength: no-docs old-API rate (Wilson CI) + teacher-forced log-odds |
 | `stale_api/analysis.py` | Summary tables and figures |
 | `stale_api/prompts.py`, `prompts/` | Prompt templates (`no_docs`; docs-condition templates are Varun's) |
@@ -85,5 +97,5 @@ note and the version/date fields described in [`docs/REAL_ITEMS.md`](docs/REAL_I
 ## Requirements
 
 - `requirements.txt`: host side (harness, analysis, local HF runs), exact tested versions
-- `requirements-gpu.txt`: Colab / GPU (`vllm==0.33.0`)
+- `requirements-gpu.txt`: only for a CUDA GPU machine (`vllm==0.33.0`), e.g. if the 32B moves to Northeastern's cluster
 - Sandbox library versions are pinned per item and frozen in `envs/locks/`

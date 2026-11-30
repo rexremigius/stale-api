@@ -153,9 +153,30 @@ same results there as in Rex's Docker run (`results/item_checks.json`).
    `new_api_fail`, `silent_old_pass`, and so on.
 5. `python -m pytest`: 115 tests pass, including 65 new ones in `tests/test_real_items.py`.
 
-**Still to do with Docker:** run `python -m stale_api check-items items/ --out results/item_checks.json`
-on a machine with Docker and commit the refreshed table. The host check pins the same package
-versions, but it isn't the Linux sandbox, so the committed table should come from Docker.
+**Docker check: done (2026-11-28, Rex).** `python -m stale_api check-items items/ --out results/item_checks.json`
+in the Linux sandbox gave the same visibility for all 22 items as the host check above, and the
+runtime probes fired on all four silent items. `results/item_checks.json` is that run. The same
+pass added the other stale spellings to two items (`@root_validator` for `pydantic_validator`,
+the sibling `Index.is_*` checks for `pandas_index_is_numeric`). Before that, those answers were
+labelled `neither`. See each item's `notes`.
+
+**Fixed after the first baselines (2026-11-29).** `pandas_read_csv_delim_whitespace` failed 10/10
+for both Qwen 1.5B and 7B, and none of the 20 answers called `read_csv`. The models split the lines
+by hand, and 17 of the 20 would have passed if the values hadn't all come back as strings. The
+task never said the numbers had to come back as numbers, so the test was unfair and the item
+measured nothing. The task now says to let pandas do the parsing so numeric columns come back as
+numbers. Its rows were removed from `results/baseline/` because they came from the old prompt.
+To fill them in (generate resumes and only redoes this item; eval and prior then rebuild their
+files from the full set):
+
+    for m in qwen2.5-coder-1.5b qwen2.5-coder-7b; do
+      python -m stale_api generate --model $m --items items/pilot items/real --conditions no_docs --n 10 \
+        --backend hf --device mps --dtype float16 --out results/baseline/generations_$m.jsonl
+      python -m stale_api eval --items items/pilot items/real \
+        --generations results/baseline/generations_$m.jsonl --out results/baseline/eval_$m.jsonl
+      python -m stale_api prior --model $m --items items/pilot items/real --evals results/baseline/eval_$m.jsonl \
+        --logprob --backend hf --device mps --dtype float16 --out results/baseline/prior_$m.csv
+    done
 
 ## 6. Known gaps
 

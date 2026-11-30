@@ -1,14 +1,14 @@
 # Implementation write-up: eval harness, open-model serving, prior strength
 
-*Owner: Rex. Written 2026-11-28 and current as of the pilot run on that date. This doc is the source for the Method section and our reply to the proposal feedback.*
+*Owner: Rex. Written 2026-11-28 after the pilot run, and updated the same day once the 21 real items were merged (PR #1). This doc is the source for the Method section and our reply to the proposal feedback. The item set itself is described in [`REAL_ITEMS.md`](REAL_ITEMS.md).*
 
 The work split gives this part three hand-offs:
 
 | Hand-off | Where | Status |
 |---|---|---|
-| Harness: item JSON + completion in, pass/fail + old/new/hybrid labels out | `stale_api/harness.py` (`evaluate`, `evaluate_one`), CLI `eval` / `eval-one` | Done. Tested on 5 items and 50 real generations. |
-| Open-model serving (vLLM; HF fallback) | `stale_api/generate.py`, `stale_api/lm.py`, `notebooks/colab_open_models.ipynb` | Done. HF path run on Qwen2.5-Coder-1.5B. The vLLM path is written but needs a GPU to run (Week 2, on Colab). |
-| Prior-strength score per item per model | `stale_api/prior.py`, CLI `prior` | Done. Behavioral and log-prob measures both computed in the pilot. |
+| Harness: item JSON + completion in, pass/fail + old/new/hybrid labels out | `stale_api/harness.py` (`evaluate`, `evaluate_one`), CLI `eval` / `eval-one` | Done. Run on 50 pilot generations; all 21 real items and the synthetic example pass `check-items` in Docker (§4.3). |
+| Open-model serving | `stale_api/generate.py` + `stale_api/lm.py` (HF on the Mac), `scripts/run_open_model.sh`; `stale_api/api_generate.py` (OpenRouter) for models too big for the Mac | Qwen2.5-Coder 1.5B and 7B: done on a 24 GB Mac (HF, MPS, float16). 32B: OpenRouter runner written and dry-run tested, not yet run (§2.4). The vLLM backend stays for a CUDA machine but hasn't run. |
+| Prior-strength score per item per model | `stale_api/prior.py`, CLI `prior` | Done for 1.5B and 7B on 20 of the 21 real items (no-docs, 10 samples, both measures). `pandas_read_csv_delim_whitespace` was reworded after the first run and needs regenerating (`REAL_ITEMS.md` §5). 32B will get the behavioral measure only. |
 
 ---
 
@@ -54,7 +54,25 @@ Sources: HF API `https://huggingface.co/api/models/<repo>` (`sha`); `gemma.ai/de
 
 From `configs/generation.yaml`: 5 samples per prompt, temperature 0.7, top-p 0.95, max 1024 new tokens, base seed 6180. Each (item, condition) gets the seed `6180 + sha256(item|condition)[:7]`, so a resumed or reordered run draws the same samples. Open models use their own chat template with no added system prompt beyond the template's. The system and instruction text are identical across conditions (`prompts/no_docs.yaml`), so the documentation block is the only thing that changes. Every output record stores the model ID, revision, prompt hash, sampling settings, per-prompt seed, backend, and library versions.
 
+The no-docs baselines use **10 samples per item** (`--n 10`) to tighten the Wilson interval on prior strength; docs conditions use the default 5.
+
 vLLM is pinned to **0.33.0** (2026-11-02), the newest release more than two weeks old. It covers Gemma 4 12B.
+
+### 2.4 Where each model runs
+
+No L4/A100-class GPU is available to us (Colab only offers a T4, which has no bfloat16 and can't hold a 7B model in 16-bit). So small models run on a 24 GB Apple-silicon Mac and big ones through OpenRouter. Facts below were checked against OpenRouter's public endpoint list on 2026-11-29.
+
+| Model | Where | Precision | Log-prob prior |
+|---|---|---|---|
+| Qwen2.5-Coder 1.5B | Mac, HF on MPS, pinned revision | float16 | yes |
+| Qwen2.5-Coder 7B | Mac, HF on MPS, pinned revision (peak 18.4 GB; quit Docker while it runs) | float16 | yes |
+| Qwen2.5-Coder 32B | OpenRouter `qwen/qwen-2.5-coder-32b-instruct`: one provider, Cloudflare | reported as "unknown" | no |
+| Gemma 4 E2B / E4B | Mac would fit (9.5 / 14.9 GiB of weights); not on OpenRouter. Owner not decided | float16 | yes |
+| Gemma 4 12B | **Nowhere yet**: 22.3 GiB doesn't fit the Mac, and OpenRouter doesn't serve it. Drop it, or substitute Gemma 4 26B-A4B (OpenRouter, bf16 endpoints) | | |
+| Gemma 4 31B | OpenRouter `google/gemma-4-31b-it` (Varun). Only one bf16 endpoint (Crusoe, no logprobs); the rest are fp4/fp8 | bf16 if routed to Crusoe | no |
+| Gemini 3.1 Flash-Lite | Gemini API Batch, or OpenRouter (Varun) | n/a | no |
+
+Speed on the Mac: 1.5B about 1.1 s per sample, 7B about 2.6 s per sample once loaded. Each record from `api-generate` stores the provider that served it and that endpoint's quantization, so a mid-run routing change shows up in the data. Providers may ignore `seed`, so hosted samples aren't guaranteed to be reproducible.
 
 ---
 
@@ -120,19 +138,21 @@ Current environments:
 
 `check-items` runs each item's `reference_new` (it must pass with label `new`) and `reference_old`. The `reference_old` result records **how the old API shows up under the pinned version**. That lets the analysis split items by whether failure is visible:
 
-| item | old API under the pin | warned | exception |
-|---|---|---|---|
-| pandas_append (pandas 3.0.6) | `hard_crash_old` | no | AttributeError |
-| numpy_float (numpy 2.4.6) | `hard_crash_old` | no | AttributeError |
-| pydantic_dict (pydantic 2.14.3) | `silent_old_pass` | **yes** (PydanticDeprecatedSince20) | none |
-| sqlalchemy_query (2.1.8, example) | `silent_old_pass` | **no**; only the probe sees it | none |
-| synthetic_dedupe_rows (example) | `hard_crash_old` | no | AttributeError |
+Docker run on 2026-11-28 over all 22 items (21 real + the synthetic example); every `reference_new` passes with label `new`. Per-item rows are in `results/item_checks.json` and in §3 of [`REAL_ITEMS.md`](REAL_ITEMS.md).
+
+| old API under the pin | warned | before | near | after | items |
+|---|---|---|---|---|---|
+| `hard_crash_old` | no | 4 | 6 | 7 | every removed API (AttributeError, or TypeError for removed keywords), plus the synthetic example |
+| `silent_old_pass` | **yes** | 2 | 1 | 0 | `pydantic_dict`, `pydantic_validator` (PydanticDeprecatedSince20), `numpy_row_stack` (DeprecationWarning) |
+| `silent_old_pass` | **no**; only the probe sees it | 1 | 0 | 0 | `sqlalchemy_query` |
+
+The runtime probe fires on `reference_old` for all four silent items. The after bucket has no silent items (everything pandas removed in 3.0 crashes), so bucket and visibility are confounded there. Cross-bucket comparisons should use the hard-crash items.
 
 ### 4.4 Rules for item authors (Priyan, Varun)
 
 1. **Never turn warnings into errors in a test** (no `simplefilter("error")`, no `-W error`, no `pytest.warns` on the model's code). That would relabel a silent deprecation as a hard crash, the exact distinction we were asked to keep. The harness records warnings itself.
 2. Tests import the model's code with `from solution import ...` and check behavior only.
-3. Give explicit `old_api_patterns` / `new_api_patterns` (syntax: docstring of `stale_api/api_match.py`). Patterns guessed from the `old_api` text are flagged by `check-items`.
+3. Give explicit `old_api_patterns` / `new_api_patterns` (syntax: docstring of `stale_api/api_match.py`). Patterns guessed from the `old_api` text are flagged by `check-items`. List **every spelling of the stale API a model might reach for**, not just the headline one: sibling methods removed in the same release (`Index.is_integer` next to `Index.is_numeric`) and the other old-style decorator (`@root_validator` next to `@validator`). Otherwise those answers are labelled `neither` and show up as `unrelated_fail` or `alternative_pass`.
 4. Add `reference_new` and `reference_old`. Without them the item has no visibility profile.
 5. If the old API still runs **without a warning**, add `runtime_probes` (e.g. `"sqlalchemy.orm.Session.query"`). Otherwise only the AST can see it.
 6. Add a `probe` (`prefix` / `old` / `new`) for the log-prob prior.
@@ -160,7 +180,9 @@ Why we keep `logodds_first`: in the pilot, `pandas_append` has `logodds_sum` = +
 
 ## 6. Pilot (3 pilot items + 2 examples, Qwen2.5-Coder-1.5B, HF on Apple MPS, fp16)
 
-`scripts/run_pilot.sh` runs the whole thing: validate → build envs → check items → generate (2 conditions × 5 items × 5 samples) → harness → prior → analysis. Outputs are in `results/pilot/`.
+`scripts/run_pilot.sh` runs the whole thing: validate → build envs → check items → generate (2 conditions × 5 items × 5 samples) → harness → prior → analysis. Outputs are in `results/pilot/`. The script lists the 5 pilot items explicitly (`items/pilot/`, `items/real/before/sqlalchemy_query.json`, `items/examples/`), so it still reproduces this run now that `items/` holds the full set.
+
+**Caveat on the docs condition.** The pilot ran before the real items were finalized. At the time, each pilot item's `doc_snippet` was a migration note that named the old API (e.g. "DataFrame.append was deprecated in 1.4.0 and removed in pandas 2.0.0"). The final snippets document the new API only, and that note now lives in the separate `changelog` field (see `REAL_ITEMS.md` §4). So the pilot's `full_docs_before_task` row is closer to "docs + changelog" than to the final full-docs condition. Tasks and tests didn't change, so the no-docs row and the harness labels still hold.
 
 | condition | adherence (no old API) | pass rate | **hidden** (old API, tests pass) | silent total | hard crash |
 |---|---|---|---|---|---|
@@ -180,9 +202,10 @@ Figures: `results/pilot/analysis/fig_failure_modes.png` (silent vs. hard by cond
 
 - **AST method patterns can't know types.** `.append()` on an unannotated parameter that is really a list counts as old. We skip provable builtins and modules, and `static_only_old` flags passes with no runtime evidence for manual review.
 - **A `try: old / except: new` fallback** runs, passes, and is labelled `hybrid` / `silent_old_pass`. That's intended (the model still wrote the old API), but it gets its own error-analysis bucket.
-- **Hosted models can't be pinned to a weight revision.** We record the model string and the run date. Flash-Lite shuts down 2027-05-07.
+- **Hosted models can't be pinned to a weight revision.** We record the model string, the serving provider and its quantization, and the run date. Qwen 32B's only provider reports its precision as "unknown". Flash-Lite shuts down 2027-05-07.
 - **Flash-Lite thinking is "minimal", not off** (§2.2).
-- **32B / 31B self-hosting needs an 80 GB GPU.** If we substitute an AWQ-quantized checkpoint, it must be reported as a separate condition.
+- **Mixed serving stacks.** Small models run in float16 on the Mac; big models run on whatever the provider serves. Size comparisons across that boundary (7B vs 32B) mix precision and serving stack, so the report should say so. A quantized checkpoint must be reported as a separate condition.
+- **Dataset-level gaps** (behavior changes like copy-on-write aren't covered, no silent items in the after bucket, libraries uneven across buckets) are listed in `REAL_ITEMS.md` §6.
 
 ## 8. Commands
 
@@ -191,9 +214,10 @@ pip install -r requirements.txt && pip install -e . --no-deps
 python -m stale_api validate items/                 # schema + env list
 python -m stale_api build-envs items/               # build and lock sandbox images
 python -m stale_api check-items items/              # reference_new / reference_old self-check
-python -m stale_api generate --model qwen2.5-coder-7b --items items/ --conditions no_docs ... --backend vllm --out gens.jsonl
+scripts/run_open_model.sh qwen2.5-coder-7b        # Mac: generate -> log-probs -> eval -> prior table (env: CONDITIONS, N, ITEMS, OUT)
+python -m stale_api api-generate --model qwen2.5-coder-32b-api --items items/pilot items/real --n 10 --out gens.jsonl --dry-run
 python -m stale_api eval --items items/ --generations gens.jsonl --out eval.jsonl
-python -m stale_api prior --model qwen2.5-coder-7b --items items/ --evals eval.jsonl [--logprob --backend vllm] --out prior.csv
+python -m stale_api prior --model qwen2.5-coder-32b-api --items items/ --evals eval.jsonl --out prior.csv
 python -m stale_api analyze --evals eval*.jsonl --prior prior*.csv --out-dir results/analysis
-python -m pytest                                    # 48 unit/integration tests (no Docker needed)
+python -m pytest                                    # 132 unit/integration tests (no Docker needed)
 ```

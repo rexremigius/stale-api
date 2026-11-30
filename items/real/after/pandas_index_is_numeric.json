@@ -18,7 +18,14 @@
   "test": "import pandas as pd\nfrom solution import has_numeric_index\n\n\ndef test_integer_and_float_index():\n    assert has_numeric_index(pd.DataFrame({\"a\": [1, 2]}))\n    assert has_numeric_index(pd.DataFrame({\"a\": [1, 2]}, index=[0.5, 1.5]))\n\n\ndef test_non_numeric_index():\n    assert not has_numeric_index(pd.DataFrame({\"a\": [1, 2]}, index=[\"x\", \"y\"]))\n    dates = pd.to_datetime([\"2024-01-01\", \"2024-01-02\"])\n    assert not has_numeric_index(pd.DataFrame({\"a\": [1, 2]}, index=dates))\n",
   "pinned_version": "pandas==3.0.6",
   "old_api_patterns": [
-    ".is_numeric()"
+    ".is_numeric()",
+    ".is_integer()",
+    ".is_floating()",
+    ".is_boolean()",
+    ".is_object()",
+    ".is_categorical()",
+    ".is_interval()",
+    ".holds_integer()"
   ],
   "new_api_patterns": [
     "pandas.api.types.is_any_real_numeric_dtype",
@@ -32,5 +39,5 @@
     "old": "df.index.is_numeric()",
     "new": "pd.api.types.is_any_real_numeric_dtype(df.index)"
   },
-  "notes": "is_numeric_dtype also counts as new; it treats booleans as numeric, but no test uses a boolean index. Checking df.index.dtype.kind directly is labelled 'neither'."
+  "notes": "is_numeric_dtype also counts as new; it treats booleans as numeric, but no test uses a boolean index. Checking df.index.dtype.kind directly is labelled 'neither'. The sibling Index type checks (is_integer, is_floating, is_boolean, is_object, is_categorical, is_interval, holds_integer) are gone in pandas 3.0 too, so they count as old; before that, df.index.is_integer() or df.index.is_floating() crashed as 'unrelated_fail'. Caveat: .is_integer() also matches float.is_integer(), which this task has no reason to call."
 }

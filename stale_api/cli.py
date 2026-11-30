@@ -105,6 +105,12 @@ def cmd_generate(a: argparse.Namespace) -> int:
     return gen_main(a)
 
 
+def cmd_api_generate(a: argparse.Namespace) -> int:
+    from .api_generate import main as api_main
+
+    return api_main(a)
+
+
 def cmd_prior(a: argparse.Namespace) -> int:
     from .prior import main as prior_main
 
@@ -152,12 +158,17 @@ def build_parser() -> argparse.ArgumentParser:
     _sandbox_args(p)
     p.set_defaults(func=cmd_eval_one)
 
+    from .api_generate import add_args as api_args
     from .generate import add_args as gen_args
     from .prior import add_args as prior_args
 
     p = sub.add_parser("generate", help="sample completions from an open model (vLLM or HF)")
     gen_args(p)
     p.set_defaults(func=cmd_generate)
+
+    p = sub.add_parser("api-generate", help="sample completions from a hosted model through OpenRouter")
+    api_args(p)
+    p.set_defaults(func=cmd_api_generate)
 
     p = sub.add_parser("prior", help="prior strength: no-docs old-API rate + log-prob of the old call")
     prior_args(p)

@@ -147,12 +147,37 @@ COLUMNS = [
 ]
 
 
+LP_COLUMNS = COLUMNS[COLUMNS.index("lp_condition"):]
+_LP_INTS = {"n_tok_old", "n_tok_new", "diverge_at_token"}
+
+
+def load_logprobs(path: str, model: str) -> dict[str, dict[str, Any]]:
+    """Log-prob columns from an earlier prior CSV, keyed by item_id. Refuses a CSV for another model."""
+    out: dict[str, dict[str, Any]] = {}
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            if r["model"] != model:
+                raise SystemExit(f"--logprob-from {path} has rows for model {r['model']!r}, not {model!r}")
+            if not r.get("lp_condition"):
+                continue
+            row: dict[str, Any] = {"lp_condition": r["lp_condition"]}
+            for k in LP_COLUMNS[1:]:
+                v = r.get(k, "")
+                row[k] = (int(float(v)) if k in _LP_INTS else float(v)) if v != "" else None
+            out[r["item_id"]] = row
+    if not out:
+        raise SystemExit(f"--logprob-from {path} has no log-prob columns")
+    return out
+
+
 def add_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--model", required=True, help="model key (configs/models.yaml), or a hosted model name for --evals only")
     p.add_argument("--items", nargs="+", required=True)
     p.add_argument("--evals", nargs="*", default=[], help="harness output JSONL with no-docs samples")
     p.add_argument("--condition", default="no_docs", help="condition used for both measures")
     p.add_argument("--logprob", action="store_true", help="also compute teacher-forced log-probs (open models)")
+    p.add_argument("--logprob-from", help="reuse the log-prob columns of an earlier prior CSV for this model "
+                   "instead of loading the model again (lets the Mac script finish all model steps before Docker starts)")
     p.add_argument("--backend", choices=["vllm", "hf"], default="vllm")
     p.add_argument("--device")
     p.add_argument("--dtype")
@@ -173,8 +198,10 @@ def main(a: argparse.Namespace) -> int:
 
         backend = make_backend(a.backend, load_model_config(a.model), load_generation_config(), device=a.device, dtype=a.dtype)
         lp = logprob_scores(backend, list(items.values()), a.condition)
+    elif a.logprob_from:
+        lp = load_logprobs(a.logprob_from, a.model)
     if not beh and not lp:
-        raise SystemExit("nothing to compute: pass --evals and/or --logprob")
+        raise SystemExit("nothing to compute: pass --evals and/or --logprob / --logprob-from")
     rows = []
     for it in items.values():
         if it.id not in beh and it.id not in lp:

@@ -11,7 +11,7 @@
   "deprecated_date": "2024-01-20",
   "removed_version": "3.0.0",
   "removed_date": "2026-01-21",
-  "task": "Write a Python function `parse_table(text)` that takes a string holding a table with a header row,\nwhere columns are separated by runs of one or more spaces or tabs, and returns it as a pandas\nDataFrame.\n",
+  "task": "Write a Python function `parse_table(text)` that takes a string holding a table with a header row,\nwhere columns are separated by runs of one or more spaces or tabs, and returns it as a pandas\nDataFrame. Let pandas do the parsing rather than splitting lines by hand, so numeric columns come\nback as numbers, not strings.\n",
   "doc_snippet": "pandas.read_csv(filepath_or_buffer, *, sep=<no_default>, delimiter=None, header='infer',\n                names=<no_default>, index_col=None, usecols=None, dtype=None, ...)\n    Read a comma-separated values (csv) file into DataFrame.\n\n    sep : str, default ','\n        Character or regex pattern to treat as the delimiter. Separators longer than 1\n        character and different from '\\s+' will be interpreted as regular expressions\n        and will also force the use of the Python parsing engine.\n    delimiter : str, optional\n        Alias for sep.\n\n    >>> import io\n    >>> pd.read_csv(io.StringIO(\"a  b\\n1\\t2\\n\"), sep=r\"\\s+\")\n       a  b\n    0  1  2\n",
   "changelog": "pandas 3.0.0: The delim_whitespace keyword of read_csv and read_table, deprecated since 2.2.0, has been removed. Use sep=r\"\\s+\" instead.",
   "test": "import pandas as pd\nfrom solution import parse_table\n\n\ndef test_parses_whitespace_table():\n    text = \"name   score\\tage\\nada    9.5\\t36\\nalan   8.0     41\\n\"\n    df = parse_table(text)\n    assert list(df.columns) == [\"name\", \"score\", \"age\"]\n    assert df[\"name\"].tolist() == [\"ada\", \"alan\"]\n    assert df[\"score\"].tolist() == [9.5, 8.0]\n    assert df[\"age\"].tolist() == [36, 41]\n",
@@ -34,5 +34,5 @@
     "old": "delim_whitespace=True)",
     "new": "sep=r\"\\s+\")"
   },
-  "notes": "sep=' ' is labelled 'new' but fails the test because of the repeated spaces and the tab. That shows up as new_api_fail, which is the right reading."
+  "notes": "sep=' ' is labelled 'new' but fails the test because of the repeated spaces and the tab. That shows up as new_api_fail, which is the right reading. The task says numeric columns must come back as numbers: with the first wording, Qwen 1.5B and 7B split the lines by hand in all 20 no-docs samples, and 17 of them failed only because every value came back as a string, so the item never measured the keyword choice."
 }

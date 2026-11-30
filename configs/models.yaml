@@ -33,6 +33,8 @@ open_models:
     optional: true
 
   # ---- Gemma 4 size sweep (self-hosted sizes) --------------------------------
+  # On a 24 GB Mac (HF, float16): E2B (9.5 GiB of weights) and E4B (14.9 GiB, about the same as Qwen 7B)
+  # fit; 12B (22.3 GiB) doesn't. OpenRouter serves none of these three (checked 2026-11-29).
   # Thinking is off by default in the Gemma 4 chat template; we still pass it
   # explicitly so the setting is recorded. With thinking off, 12B/26B/31B still
   # print an empty thought block; extract.py ignores everything outside the
@@ -73,13 +75,35 @@ open_models:
     note: "Self-host only if an 80GB GPU is free; otherwise use the hosted entry below. Self-hosting is the only way to get log-probs for 31B."
 
 hosted_models:
-  # Varun runs these. Kept here so the whole team uses one set of strings.
+  # Kept here so the whole team uses one set of strings. `python -m stale_api api-generate --model <key>`
+  # runs any entry whose provider (or fallback.provider) is openrouter. The `openrouter:` block is sent as
+  # OpenRouter's provider-routing preferences. Endpoint facts below come from
+  # https://openrouter.ai/api/v1/models/<slug>/endpoints, checked 2026-11-29.
+
+  # ---- Rex: open model too big for a 24 GB Mac ------------------------------
+  qwen2.5-coder-32b-api:
+    provider: openrouter
+    model: qwen/qwen-2.5-coder-32b-instruct
+    hf_id: Qwen/Qwen2.5-Coder-32B-Instruct   # same weights as the self-host entry, but the served build can't be pinned
+    family: qwen2.5-coder
+    params_b: 32
+    cutoff: "unstated (code data: GitHub repos created before 2024-02)"
+    openrouter:
+      require_parameters: true   # only endpoints that honour temperature/top_p/max_tokens/seed
+    note: >-
+      One provider (Cloudflare), which reports its quantization as "unknown", so an unquantized-only
+      filter would block every request. Precision goes in the limitations section. Supports seed; no log-probs,
+      so this model gets the behavioral prior only. $0.66/M input, $1.00/M output.
+
+  # ---- Varun ------------------------------------------------------------------
   gemma-4-31b-api:
     provider: google-ai-studio
     model: gemma-4-31b-it            # Gemini API `model=` string (lowercase)
     fallback:
       provider: openrouter
       model: google/gemma-4-31b-it   # use the paid slug: only it lists `logprobs`. The `:free` variant has stricter rate limits.
+      # Most endpoints serve fp4/fp8. The only bf16 one is Crusoe (no logprobs). To use only unquantized endpoints:
+      #   openrouter: {quantizations: [bf16], require_parameters: true}
     family: gemma-4
     params_b: 31
     cutoff: "2025-01 (model card)"

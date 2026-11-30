@@ -85,3 +85,33 @@ def test_changelog_placeholder_renders():
     tmpl = Template(condition="changelog", system=None, user="{{changelog}}\n\n{{task}}", source="test")
     msg = tmpl.render(REAL["pandas_applymap"])[-1]["content"]
     assert msg.startswith("pandas 3.0.0: DataFrame.applymap")
+
+
+# Other spellings of the same stale API. Each of these crashed or passed as 'neither'
+# before its item listed it (checked in Docker under the item's pins).
+SIBLING_OLD = [
+    ("pydantic_validator",
+     "from pydantic import BaseModel, root_validator\n\n\nclass Signup(BaseModel):\n"
+     "    username: str\n    age: int\n\n    @root_validator(skip_on_failure=True)\n"
+     "    def check(cls, values):\n        return values\n"),
+    ("pandas_index_is_numeric",
+     "def has_numeric_index(df):\n    return df.index.is_integer() or df.index.is_floating()\n"),
+    ("pandas_index_is_numeric",
+     "def has_numeric_index(df):\n    return df.index.holds_integer()\n"),
+]
+
+
+@pytest.mark.parametrize("item_id, code", SIBLING_OLD)
+def test_sibling_old_spellings_label_old(item_id, code):
+    it = REAL[item_id]
+    assert label_api(code, it.old_patterns, it.new_patterns).label == "old"
+
+
+def test_model_validator_labels_new():
+    it = REAL["pydantic_validator"]
+    code = (
+        "from pydantic import BaseModel, model_validator\n\n\nclass Signup(BaseModel):\n"
+        "    username: str\n    age: int\n\n    @model_validator(mode='after')\n"
+        "    def check(self):\n        return self\n"
+    )
+    assert label_api(code, it.old_patterns, it.new_patterns).label == "new"
