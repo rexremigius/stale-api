@@ -160,6 +160,24 @@ pass added the other stale spellings to two items (`@root_validator` for `pydant
 the sibling `Index.is_*` checks for `pandas_index_is_numeric`). Before that, those answers were
 labelled `neither`. See each item's `notes`.
 
+**Fixed after the first baselines (2026-11-29).** `pandas_read_csv_delim_whitespace` failed 10/10
+for both Qwen 1.5B and 7B, and none of the 20 answers called `read_csv`. The models split the lines
+by hand, and 17 of the 20 would have passed if the values hadn't all come back as strings. The
+task never said the numbers had to come back as numbers, so the test was unfair and the item
+measured nothing. The task now says to let pandas do the parsing so numeric columns come back as
+numbers. Its rows were removed from `results/baseline/` because they came from the old prompt.
+To fill them in (generate resumes and only redoes this item; eval and prior then rebuild their
+files from the full set):
+
+    for m in qwen2.5-coder-1.5b qwen2.5-coder-7b; do
+      python -m stale_api generate --model $m --items items/pilot items/real --conditions no_docs --n 10 \
+        --backend hf --device mps --dtype float16 --out results/baseline/generations_$m.jsonl
+      python -m stale_api eval --items items/pilot items/real \
+        --generations results/baseline/generations_$m.jsonl --out results/baseline/eval_$m.jsonl
+      python -m stale_api prior --model $m --items items/pilot items/real --evals results/baseline/eval_$m.jsonl \
+        --logprob --backend hf --device mps --dtype float16 --out results/baseline/prior_$m.csv
+    done
+
 ## 6. Known gaps
 
 - **Behavior changes aren't covered.** pandas 3.0's biggest changes are copy-on-write, the new

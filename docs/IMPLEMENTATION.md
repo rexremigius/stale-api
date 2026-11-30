@@ -8,7 +8,7 @@ The work split gives this part three hand-offs:
 |---|---|---|
 | Harness: item JSON + completion in, pass/fail + old/new/hybrid labels out | `stale_api/harness.py` (`evaluate`, `evaluate_one`), CLI `eval` / `eval-one` | Done. Run on 50 pilot generations; all 21 real items and the synthetic example pass `check-items` in Docker (§4.3). |
 | Open-model serving | `stale_api/generate.py` + `stale_api/lm.py` (HF on the Mac), `scripts/run_open_model.sh`; `stale_api/api_generate.py` (OpenRouter) for models too big for the Mac | Qwen2.5-Coder 1.5B and 7B: done on a 24 GB Mac (HF, MPS, float16). 32B: OpenRouter runner written and dry-run tested, not yet run (§2.4). The vLLM backend stays for a CUDA machine but hasn't run. |
-| Prior-strength score per item per model | `stale_api/prior.py`, CLI `prior` | Done for 1.5B and 7B on all 21 real items (no-docs, 10 samples, both measures). 32B will get the behavioral measure only. |
+| Prior-strength score per item per model | `stale_api/prior.py`, CLI `prior` | Done for 1.5B and 7B on 20 of the 21 real items (no-docs, 10 samples, both measures). `pandas_read_csv_delim_whitespace` was reworded after the first run and needs regenerating (`REAL_ITEMS.md` §5). 32B will get the behavioral measure only. |
 
 ---
 
@@ -219,5 +219,5 @@ python -m stale_api api-generate --model qwen2.5-coder-32b-api --items items/pil
 python -m stale_api eval --items items/ --generations gens.jsonl --out eval.jsonl
 python -m stale_api prior --model qwen2.5-coder-32b-api --items items/ --evals eval.jsonl --out prior.csv
 python -m stale_api analyze --evals eval*.jsonl --prior prior*.csv --out-dir results/analysis
-python -m pytest                                    # 129 unit/integration tests (no Docker needed)
+python -m pytest                                    # 132 unit/integration tests (no Docker needed)
 ```

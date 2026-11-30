@@ -76,6 +76,38 @@ def test_retries_transient_errors(tmp_path, monkeypatch, fake):
     assert len(out.read_text().splitlines()) == 2
 
 
+def test_failed_choice_is_retried_not_saved(tmp_path, monkeypatch, fake):
+    state = {"n": 0}
+
+    def half_broken(payload, key, timeout):
+        state["n"] += 1
+        if state["n"] == 1:
+            body = _body(text="")
+            body["choices"][0]["finish_reason"] = "error"
+            return body
+        if state["n"] == 2:
+            return {"id": "gen-2", "choices": []}
+        return _body()
+
+    monkeypatch.setattr(ag, "post_chat", half_broken)
+    out = tmp_path / "gens.jsonl"
+    assert ag.main(_args(out, "--limit", "1", "--workers", "1")) == 0
+    recs = [json.loads(line) for line in out.read_text().splitlines()]
+    assert len(recs) == 2 and all(r["completion"] for r in recs)
+
+
+def test_choice_that_keeps_failing_is_not_written(tmp_path, monkeypatch, fake):
+    def always_error(payload, key, timeout):
+        body = _body(text="")
+        body["choices"][0]["finish_reason"] = "error"
+        return body
+
+    monkeypatch.setattr(ag, "post_chat", always_error)
+    out = tmp_path / "gens.jsonl"
+    assert ag.main(_args(out, "--limit", "1", "--workers", "1", "--max-retries", "1")) == 1
+    assert not out.exists() or out.read_text() == ""
+
+
 def test_fatal_error_stops_and_keeps_nothing_partial(tmp_path, monkeypatch, fake):
     def broke(payload, key, timeout):
         raise ag.FatalApiError("HTTP 402: insufficient credits")

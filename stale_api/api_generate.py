@@ -151,10 +151,25 @@ def build_payload(slug: str, messages: list[dict], temperature: float, top_p: fl
     return payload
 
 
+def check_choice(body: dict) -> None:
+    """A 200 reply can still carry no usable answer. Treat that as transient so it gets retried
+    instead of being written as an empty sample that resume would then skip forever."""
+    choices = body.get("choices") or []
+    if not choices:
+        raise RetryableApiError("reply had no choices")
+    ch = choices[0]
+    if ch.get("error") or ch.get("finish_reason") == "error":
+        err = ch.get("error")
+        msg = err.get("message") if isinstance(err, dict) else err
+        raise RetryableApiError(f"provider failed mid-generation: {msg or 'finish_reason=error'}")
+
+
 def call_with_retry(payload: dict, key: str, timeout: float, max_retries: int) -> dict:
     for attempt in range(max_retries + 1):
         try:
-            return post_chat(payload, key, timeout)
+            body = post_chat(payload, key, timeout)
+            check_choice(body)
+            return body
         except RetryableApiError:
             if attempt == max_retries:
                 raise

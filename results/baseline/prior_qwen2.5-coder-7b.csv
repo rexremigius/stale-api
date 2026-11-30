@@ -7,7 +7,6 @@ qwen2.5-coder-7b,pandas_applymap,pandas,real,after,10,10,0.9,0.595844,0.982124,0
 qwen2.5-coder-7b,pandas_fillna_method,pandas,real,after,10,10,0,0,0.27754,0,0,0,1,0.3,no_docs,-13.9382,-13.6661,11,6,-1.26711,-2.27768,-0.272165,1.01057,5.28909,0.432376,0
 qwen2.5-coder-7b,pandas_groupby_axis,pandas,real,after,10,10,0,0,0.27754,0,0,0,1,0.4,no_docs,-9.60378,-9.21881,9,7,-1.06709,-1.31697,-0.384962,0.249887,9.0782,0.404931,0
 qwen2.5-coder-7b,pandas_index_is_numeric,pandas,real,after,10,10,0,0,0.27754,0,0,0,1,1,no_docs,-11.4691,-18.6604,5,11,-2.29382,-1.6964,7.19128,-0.597421,0.421875,0.999247,0
-qwen2.5-coder-7b,pandas_read_csv_delim_whitespace,pandas,real,after,10,10,0,0,0.27754,0,0,0,1,0,no_docs,-10.4127,-12.6109,4,5,-2.60317,-2.52218,2.19821,-0.0809923,-1.60938,0.900089,0
 qwen2.5-coder-7b,pandas_value_counts,pandas,real,after,10,10,0,0,0.27754,0,0,0.4,0.6,0.8,no_docs,-13.9538,-8.61352,5,7,-2.79075,-1.2305,-5.34025,-1.56025,-5.51563,0.00477179,1
 qwen2.5-coder-7b,pandas_dt_weekofyear,pandas,real,before,10,10,0,0,0.27754,0,0,1,0,1,no_docs,-7.34166,-0.00646244,3,5,-2.44722,-0.00129249,-7.3352,-2.44593,-5.98438,0.000651751,0
 qwen2.5-coder-7b,pydantic_validator,pydantic,real,before,10,10,1,0.72246,1,1,0,0,0,1,no_docs,-4.91705,-10.4128,2,3,-2.45853,-3.47094,5.49575,1.01241,6.48437,0.995913,0

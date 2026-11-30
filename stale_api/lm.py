@@ -34,7 +34,7 @@ def resolve_dtype(requested: str | None, configured: str, device: str,
         return requested
     if device == "cpu":
         return "float32"
-    if configured == "bfloat16" and device == "cuda" and capability is not None and tuple(capability) < (8, 0):
+    if configured == "bfloat16" and device.startswith("cuda") and capability is not None and tuple(capability) < (8, 0):
         print(f"[stale-api] {gpu_name or 'this GPU'} (compute capability {capability[0]}.{capability[1]}) has no "
               "native bfloat16; using float16. The dtype is recorded in each output record.", file=sys.stderr)
         return "float16"
@@ -154,7 +154,7 @@ class HFBackend(Backend):
         if device is None:
             device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
         self.device = device
-        cap, gpu_name = _cuda_capability(torch) if device == "cuda" else (None, "")
+        cap, gpu_name = _cuda_capability(torch) if device.startswith("cuda") else (None, "")
         dtype = resolve_dtype(dtype, gen_cfg.get("dtype", "bfloat16"), device, cap, gpu_name)
         self.dtype = dtype
         rev = model_cfg.get("revision")

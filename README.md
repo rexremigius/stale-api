@@ -29,7 +29,7 @@ pip install -r requirements.txt && pip install -e . --no-deps   # Python >= 3.10
 python -m stale_api validate items/          # schema check + list of pinned environments
 python -m stale_api build-envs items/        # one image per pin set; writes envs/locks/*.txt
 python -m stale_api check-items items/       # reference solutions: new must pass, old -> crash or silent?
-python -m pytest                             # 129 tests, no Docker needed
+python -m pytest                             # 132 tests, no Docker needed
 scripts/run_pilot.sh                         # the whole pilot, end to end (Qwen2.5-Coder-1.5B, MPS/CUDA)
 ```
 
