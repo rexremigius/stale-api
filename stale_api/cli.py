@@ -111,6 +111,24 @@ def cmd_api_generate(a: argparse.Namespace) -> int:
     return api_main(a)
 
 
+def cmd_gemini_generate(a: argparse.Namespace) -> int:
+    from .gemini_generate import main as gemini_main
+
+    return gemini_main(a)
+
+
+def cmd_error_analysis(a: argparse.Namespace) -> int:
+    from .error_analysis import main as ea_main
+
+    return ea_main(a)
+
+
+def cmd_verify_models(a: argparse.Namespace) -> int:
+    from .verify_models import main as vm_main
+
+    return vm_main(a)
+
+
 def cmd_prior(a: argparse.Namespace) -> int:
     from .prior import main as prior_main
 
@@ -159,8 +177,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_eval_one)
 
     from .api_generate import add_args as api_args
+    from .error_analysis import add_args as ea_args
+    from .gemini_generate import add_args as gemini_args
     from .generate import add_args as gen_args
     from .prior import add_args as prior_args
+    from .verify_models import add_args as vm_args
 
     p = sub.add_parser("generate", help="sample completions from an open model (vLLM or HF)")
     gen_args(p)
@@ -169,6 +190,18 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("api-generate", help="sample completions from a hosted model through OpenRouter")
     api_args(p)
     p.set_defaults(func=cmd_api_generate)
+
+    p = sub.add_parser("gemini-generate", help="sample completions from the Gemini API (Gemma 4 31B, Gemini Flash-Lite)")
+    gemini_args(p)
+    p.set_defaults(func=cmd_gemini_generate)
+
+    p = sub.add_parser("verify-models", help="check every model id / revision in configs/models.yaml against the live services")
+    vm_args(p)
+    p.set_defaults(func=cmd_verify_models)
+
+    p = sub.add_parser("error-analysis", help="failure tables and manual-review sheets from eval JSONL")
+    ea_args(p)
+    p.set_defaults(func=cmd_error_analysis)
 
     p = sub.add_parser("prior", help="prior strength: no-docs old-API rate + log-prob of the old call")
     prior_args(p)

@@ -29,7 +29,8 @@ pip install -r requirements.txt && pip install -e . --no-deps   # Python >= 3.10
 python -m stale_api validate items/          # schema check + list of pinned environments
 python -m stale_api build-envs items/        # one image per pin set; writes envs/locks/*.txt
 python -m stale_api check-items items/       # reference solutions: new must pass, old -> crash or silent?
-python -m pytest                             # 132 tests, no Docker needed
+python -m stale_api verify-models            # every model id / HF revision checked live -> results/model_check.json
+python -m pytest                             # 282 tests, no Docker needed
 scripts/run_pilot.sh                         # the whole pilot, end to end (Qwen2.5-Coder-1.5B, MPS/CUDA)
 ```
 
@@ -39,7 +40,7 @@ scripts/run_pilot.sh                         # the whole pilot, end to end (Qwen
 |---|---|---|
 | Qwen2.5-Coder 1.5B, 7B (and Gemma 4 E2B/E4B if we run them) | Apple-silicon Mac, 24 GB (HF, MPS, float16, pinned HF revision) | `scripts/run_open_model.sh <model>`: generate → log-probs → eval (Docker) → prior table |
 | Qwen2.5-Coder 32B | OpenRouter | `python -m stale_api api-generate --model qwen2.5-coder-32b-api ...`, then `eval` and `prior --evals` |
-| Gemma 4 31B, Gemini 3.1 Flash-Lite | Hosted APIs (Varun) | `api-generate` works for their OpenRouter entries too |
+| Gemma 4 31B, Gemini 3.1 Flash-Lite | Gemini API (Varun) | `scripts/run_api_model.sh <model>`: `gemini-generate` (interactive or `--batch`) → eval → prior → error analysis. Backup: `api-generate` with their OpenRouter entries. See [`docs/API_RUNS.md`](docs/API_RUNS.md) |
 
 `api-generate` needs `OPENROUTER_API_KEY` in the environment, writes the same records as `generate`,
 resumes after interruptions, and records which provider (and quantization) served each sample.
@@ -68,7 +69,8 @@ items/*.json ──► generate (HF on the Mac, open models) ─┐
 | `schema/item.schema.json` | Item schema: the 7 fields agreed on day 1 plus optional harness fields |
 | `items/pilot/` | The 3 pilot items (pandas `append`, `np.float`, Pydantic `.dict()`), now part of the real set |
 | `items/real/` | The other 18 real items, by cutoff bucket (`before/`, `near/`, `after/`). Design: [`docs/REAL_ITEMS.md`](docs/REAL_ITEMS.md) |
-| `items/examples/` | The synthetic-item format example (for Varun) |
+| `items/synthetic/` | 20 synthetic API changes (renames the models can't have seen), built by `scripts/build_synthetic_items.py`. Design: [`docs/SYNTHETIC_ITEMS.md`](docs/SYNTHETIC_ITEMS.md) |
+| `items/examples/` | The original synthetic-item format example (harness fixture; not part of the item set) |
 | `stale_api/harness.py` | `evaluate`, `evaluate_one`, `check_items`: the hand-off API |
 | `stale_api/api_match.py` | AST old/new detection (pattern syntax in its docstring) |
 | `stale_api/classify.py` | exec status × API label → silent / hard / hidden labels |
@@ -76,15 +78,24 @@ items/*.json ──► generate (HF on the Mac, open models) ─┐
 | `stale_api/envs.py`, `docker/`, `envs/locks/` | Pinned environments: digest-pinned base, exact pins, full lock files |
 | `stale_api/generate.py`, `stale_api/lm.py` | Open-model sampling (HF on the Mac; vLLM on a CUDA GPU), resumable |
 | `stale_api/api_generate.py` | Hosted-model sampling through OpenRouter, same output records, resumable |
+| `stale_api/gemini_generate.py` | Gemini API sampling (Gemma 4 31B, Flash-Lite): interactive or Batch API, `--preflight`, resumable |
+| `stale_api/verify_models.py` | `verify-models`: checks every identifier in `configs/models.yaml` against Hugging Face, the Gemini API and OpenRouter |
+| `stale_api/error_analysis.py` | Failure groups and causes, silent vs. hard by item type, manual-review sheets, label merge. Design: [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md) |
 | `scripts/run_open_model.sh` | One open model end to end on the Mac |
+| `scripts/run_api_model.sh` | One Gemini API model end to end (generate → eval → prior → error analysis) |
+| `scripts/build_synthetic_items.py`, `scripts/synthetic/` | Specs for the synthetic items and the shared patching shim copied into each |
 | `stale_api/prior.py` | Prior strength: no-docs old-API rate (Wilson CI) + teacher-forced log-odds |
 | `stale_api/analysis.py` | Summary tables and figures |
-| `stale_api/prompts.py`, `prompts/` | Prompt templates (`no_docs`; docs-condition templates are Varun's) |
+| `stale_api/prompts.py`, `prompts/` | The 9 prompt conditions (no docs; full docs, changelog, docs + warning at top/bottom; padded). Design: [`docs/PROMPTS.md`](docs/PROMPTS.md) |
 | `configs/models.yaml` | **Verified** model IDs, HF revisions, cutoffs, thinking settings |
 | `configs/generation.yaml` | Shared sampling settings |
 | `results/pilot/` | Pilot outputs: generations, eval records, prior CSV, figures |
 
 ## Adding items (Priyan, Varun)
+
+Synthetic items are generated: edit the specs in `scripts/build_synthetic_items.py`, run it, then
+`check-items items/synthetic`. Don't edit `items/synthetic/*.json` by hand (a test compares them).
+
 
 Read §4.4 of `docs/IMPLEMENTATION.md` first. The short version: exact pins; tests import from
 `solution` and **never turn warnings into errors**; explicit `old_api_patterns` /

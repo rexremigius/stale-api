@@ -96,14 +96,26 @@ hosted_models:
       so this model gets the behavioral prior only. $0.66/M input, $1.00/M output.
 
   # ---- Varun ------------------------------------------------------------------
+  # Primary route: `python -m stale_api gemini-generate --model <key>` (Gemini API, interactive or --batch).
+  # Backup route: `python -m stale_api api-generate --model <key>` uses the OpenRouter `fallback:` entry.
+  # Re-checked 2026-11-30 against ai.google.dev and openrouter.ai (docs/API_RUNS.md section 5), and
+  # re-checkable any time with `python -m stale_api verify-models` (writes results/model_check.json):
+  #   - Gemma 4 on the Gemini API: gemma-4-31b-it and gemma-4-26b-a4b-it; systemInstruction is supported;
+  #     thinkingLevel "minimal" turns thinking off.
+  #   - gemini-3.1-flash-lite: stable model code; Batch API supported; thinkingLevel "minimal" is its default.
+  #   - GenerationConfig takes an int32 seed. Whether it is honoured: `gemini-generate --preflight`.
+  # Do NOT use gemini-3.1-flash-lite-preview: shut down on the Gemini API 2026-05-25, although OpenRouter
+  # still lists google/gemini-3.1-flash-lite-preview.
   gemma-4-31b-api:
     provider: google-ai-studio
     model: gemma-4-31b-it            # Gemini API `model=` string (lowercase)
     fallback:
       provider: openrouter
       model: google/gemma-4-31b-it   # use the paid slug: only it lists `logprobs`. The `:free` variant has stricter rate limits.
-      # Most endpoints serve fp4/fp8. The only bf16 one is Crusoe (no logprobs). To use only unquantized endpoints:
+      # 15 providers on 2026-11-30. Rex (2026-11-29): mostly fp8/fp4; the only bf16 one is Crusoe (no logprobs).
+      # `verify-models` records each endpoint's quantization. To use only unquantized endpoints:
       #   openrouter: {quantizations: [bf16], require_parameters: true}
+      request_extra: {reasoning: {effort: minimal, exclude: true}}   # OpenRouter's name for thinkingLevel=minimal
     family: gemma-4
     params_b: 31
     cutoff: "2025-01 (model card)"
@@ -115,11 +127,15 @@ hosted_models:
     fallback:
       provider: openrouter
       model: google/gemini-3.1-flash-lite
+      # Two providers serve this slug: Google AI Studio and Google Vertex. Pin AI Studio so a fallback
+      # run uses the same serving stack as the primary route.
+      openrouter: {only: [Google AI Studio]}
+      request_extra: {reasoning: {effort: minimal, exclude: true}}
     family: gemini-3.1
     cutoff: "2025-01 (inferred: the Flash-Lite card defers to the Gemini 3 Pro card, which says January 2025)"
     thinking: {thinking_level: minimal}   # cannot be fully disabled; 'minimal' is the floor and the default
     logprobs: false                  # not confirmed for 3.x models; don't rely on them
-    shutdown: "2027-05-07"
+    shutdown: "2027-05-07"           # earliest possible date (deprecations page); replacement: gemini-3.5-flash-lite
 
 sources:
   hf_api: "https://huggingface.co/api/models/<repo> (sha field), checked 2026-11-28"

@@ -1,7 +1,7 @@
 """Sample completions from an open model for every (item, condition).
 
     python -m stale_api generate --model qwen2.5-coder-7b --items items/ \
-        --conditions no_docs full_docs_before_task --backend vllm \
+        --conditions no_docs full_docs_top --backend vllm \
         --out results/generations/qwen2.5-coder-7b.jsonl
 
 Output: one JSON line per sample:
