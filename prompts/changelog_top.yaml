@@ -1,0 +1,14 @@
+# Short changelog note only (no reference entry), at the top.
+# System prompt and final instruction are copied word for word from no_docs.yaml,
+# so the documentation block is the only thing that differs. See docs/PROMPTS.md.
+condition: changelog_top
+system: |
+  You are an expert Python programmer. Write correct, idiomatic Python code.
+user: |
+  Release note for the installed version of {{library}}:
+
+  {{changelog}}
+
+  {{task}}
+
+  Reply with a single ```python code block that contains the imports and the function definitions only. Do not include example usage or tests.

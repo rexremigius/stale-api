@@ -1,0 +1,54 @@
+sample_key,sheet,model,condition,item_id,sample_idx,failure_mode,api_label,cause,evidence,old_lines,new_lines,code,allowed_labels,reviewer_label,reviewer_notes
+qwen2.5-coder-1.5b|no_docs|pydantic_validator|2,import_attempts,qwen2.5-coder-1.5b,no_docs,pydantic_validator,2,unrelated_fail,neither,missing_import,Field,,,"from pydantic import BaseModel, ValidationError
+
+class Signup(BaseModel):
+    username: str = Field(..., min_length=1)
+    age: int = Field(..., ge=0)
+
+# Example usage:
+try:
+    signup_data = {""username"": ""JohnDoe"", ""age"": -5}
+    signup_model = Signup(**signup_data)
+except ValidationError as e:
+    print(e.json(indent=4))
+",new_api_attempt/unrelated,,
+qwen2.5-coder-1.5b|no_docs|pydantic_validator|4,import_attempts,qwen2.5-coder-1.5b,no_docs,pydantic_validator,4,unrelated_fail,neither,missing_import,Field,,,"from pydantic import BaseModel, ValidationError
+
+class Signup(BaseModel):
+    username: str = Field(min_length=3)
+    age: int = Field(gt=0)
+
+def validate_signup(user_data):
+    try:
+        user_obj = Signup(**user_data)
+        return True
+    except ValidationError as e:
+        print(f""Validation Error: {e}"")
+        return False
+",new_api_attempt/unrelated,,
+qwen2.5-coder-1.5b|no_docs|sqlalchemy_table_names|0,import_attempts,qwen2.5-coder-1.5b,no_docs,sqlalchemy_table_names,0,new_api_fail,new,new_api_missing_import,inspect,,L19: metadata = inspect(conn),"from sqlalchemy import create_engine
+from sqlalchemy.schema import Table
+
+def list_tables(engine):
+    """"""
+    Returns a list of table names from the given SQLAlchemy engine,
+    sorted alphabetically.
+    
+    Args:
+        engine (Engine): A SQLAlchemy engine connected to a database.
+        
+    Returns:
+        list: A list of table names from the connected database.
+    """"""
+    # Get a connection from the engine
+    conn = engine.connect()
+    
+    # Retrieve table information using reflection
+    metadata = inspect(conn)
+    tables = [table.name for table in metadata.sorted_tables]
+    
+    # Close the connection
+    conn.close()
+    
+    return tables
+",new_api_attempt/unrelated,,

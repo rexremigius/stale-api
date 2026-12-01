@@ -6,7 +6,7 @@
 #   4. prior table   no-docs old-API rate + the step-2 log-probs (no model reload)
 #
 #   scripts/run_open_model.sh qwen2.5-coder-7b                                  # no-docs baseline
-#   CONDITIONS="no_docs full_docs_before_task" scripts/run_open_model.sh qwen2.5-coder-7b
+#   CONDITIONS="no_docs full_docs_top full_docs_bottom" scripts/run_open_model.sh qwen2.5-coder-7b
 #
 # Env:  CONDITIONS  prompt templates in prompts/ (default: no_docs)
 #       N           samples per prompt (default: configs/generation.yaml)

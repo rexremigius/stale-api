@@ -1,0 +1,9 @@
+model,condition,item_old_api,n,old_rate,hidden_rate,caught_by_tests_rate,hard_crash_rate,unrun_rate,warned_share_of_silent,pass_rate,clean_pass_rate,d_old_rate,d_hidden_rate,d_caught_by_tests_rate,d_hard_crash_rate
+qwen2.5-coder-1.5b,no_docs,all,200,0.15,0.06,0.02,0.07,0.0,0.3125,0.54,0.48,,,,
+qwen2.5-coder-1.5b,no_docs,old_crashes,160,0.0875,0.0,0.0125,0.075,0.0,0.0,0.5,0.5,,,,
+qwen2.5-coder-1.5b,no_docs,old_runs_unwarned,10,1.0,0.7,0.2,0.1,0.0,0.0,0.7,0.0,,,,
+qwen2.5-coder-1.5b,no_docs,old_runs_warned,30,0.2,0.1667,0.0,0.0333,0.0,1.0,0.7,0.5333,,,,
+qwen2.5-coder-7b,no_docs,all,200,0.305,0.15,0.0,0.155,0.0,0.6667,0.745,0.595,,,,
+qwen2.5-coder-7b,no_docs,old_crashes,160,0.1938,0.0,0.0,0.1938,0.0,,0.6813,0.6813,,,,
+qwen2.5-coder-7b,no_docs,old_runs_unwarned,10,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,,,,
+qwen2.5-coder-7b,no_docs,old_runs_warned,30,0.6667,0.6667,0.0,0.0,0.0,1.0,1.0,0.3333,,,,

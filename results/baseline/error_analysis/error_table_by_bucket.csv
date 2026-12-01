@@ -1,0 +1,7 @@
+model,kind,cutoff_bucket,condition,n,n_not_ok,ok,hidden_old_api,old_api_silent_fail,old_api_hard,mixed_old_new,new_api_attempt,other_stale_api,unrelated_bug,no_runnable_code,hidden_old_api_share_of_not_ok,old_api_silent_fail_share_of_not_ok,old_api_hard_share_of_not_ok,mixed_old_new_share_of_not_ok,new_api_attempt_share_of_not_ok,other_stale_api_share_of_not_ok,unrelated_bug_share_of_not_ok,no_runnable_code_share_of_not_ok
+qwen2.5-coder-1.5b,real,after,no_docs,60,49,11,0,2,7,0,0,0,40,0,0.0,0.041,0.143,0.0,0.0,0.0,0.816,0.0
+qwen2.5-coder-1.5b,real,before,no_docs,70,38,32,12,2,6,0,1,2,15,0,0.316,0.053,0.158,0.0,0.026,0.053,0.395,0.0
+qwen2.5-coder-1.5b,real,near,no_docs,70,17,53,0,0,1,0,0,0,16,0,0.0,0.0,0.059,0.0,0.0,0.0,0.941,0.0
+qwen2.5-coder-7b,real,after,no_docs,60,34,26,0,0,18,0,0,3,13,0,0.0,0.0,0.529,0.0,0.0,0.088,0.382,0.0
+qwen2.5-coder-7b,real,before,no_docs,70,38,32,30,0,8,0,0,0,0,0,0.789,0.0,0.211,0.0,0.0,0.0,0.0,0.0
+qwen2.5-coder-7b,real,near,no_docs,70,9,61,0,0,5,0,0,0,4,0,0.0,0.0,0.556,0.0,0.0,0.0,0.444,0.0

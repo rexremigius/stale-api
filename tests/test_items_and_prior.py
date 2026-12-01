@@ -43,7 +43,7 @@ def test_templates_render():
     msgs = load_template("no_docs").render(it)
     assert msgs[0]["role"] == "system" and "add_row" in msgs[1]["content"]
     assert "pandas.concat" not in msgs[1]["content"]
-    docs = load_template("full_docs_before_task").render(it)
+    docs = load_template("full_docs_top").render(it)
     assert "pandas.concat" in docs[1]["content"]
     assert docs[0] == msgs[0]  # same system prompt across conditions
 
