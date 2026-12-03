@@ -7,6 +7,15 @@ Two measures per (model, item):
    (crash/warning/probe). `prior_old_rate` in [0, 1], with a Wilson 95% CI.
    This is the x-axis of the main figure.
 
+   A sample that uses neither API (it wrote its own loop instead of calling
+   read_csv) counts as "not old" there, so an item the model sidesteps looks
+   like a weak prior. Two columns expose that:
+     elicit_rate   share of samples that used the old or the new API at all
+     old_share     old-API rate among those samples (Wilson 95% CI); compare
+                   items on this when elicit_rate is low
+   other_stale_rate is the share that used a removed API outside the item's
+   target (configs/removed_apis.yaml).
+
 2. Log-probability (open models only). Teacher-force the no-docs prompt +
    "```python\n" + item.probe.prefix, then score the old and the new
    continuation:
@@ -69,7 +78,9 @@ def behavioral(evals: list[dict[str, Any]], model: str | None, condition: str = 
         lab = defaultdict(int)
         for r in coded:
             lab[r.get("api_label")] += 1
+        n_el = sum(1 for r in coded if r.get("uses_old") or r.get("api_label") in ("old", "new", "hybrid"))
         lo, hi = wilson(k_old, n)
+        slo, shi = wilson(k_old, n_el)
         out[item_id] = {
             "n_samples": len(rows),
             "n_with_code": n,
@@ -81,6 +92,14 @@ def behavioral(evals: list[dict[str, Any]], model: str | None, condition: str = 
             "new_rate": lab["new"] / n if n else float("nan"),
             "neither_rate": lab["neither"] / n if n else float("nan"),
             "pass_rate_no_docs": sum(1 for r in coded if r.get("passed")) / n if n else float("nan"),
+            "n_elicited": n_el,
+            "elicit_rate": n_el / n if n else float("nan"),
+            "old_share": k_old / n_el if n_el else float("nan"),
+            "old_share_ci_low": slo,
+            "old_share_ci_high": shi,
+            # NaN for eval files written before the field existed, not a misleading 0
+            "other_stale_rate": (sum(1 for r in coded if r.get("uses_other_stale")) / n
+                                 if n and any("uses_other_stale" in r for r in coded) else float("nan")),
         }
     return out
 
@@ -142,6 +161,7 @@ COLUMNS = [
     "model", "item_id", "library", "kind", "cutoff_bucket",
     "n_samples", "n_with_code", "prior_old_rate", "prior_old_ci_low", "prior_old_ci_high",
     "old_only_rate", "hybrid_rate", "new_rate", "neither_rate", "pass_rate_no_docs",
+    "n_elicited", "elicit_rate", "old_share", "old_share_ci_low", "old_share_ci_high", "other_stale_rate",
     "lp_condition", "lp_old_sum", "lp_new_sum", "n_tok_old", "n_tok_new", "lp_old_mean", "lp_new_mean",
     "logodds_sum", "logodds_mean", "logodds_first", "p_old_pairwise", "diverge_at_token",
 ]
