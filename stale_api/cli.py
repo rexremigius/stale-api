@@ -71,6 +71,25 @@ def cmd_check_items(a: argparse.Namespace) -> int:
     return 0 if all(r["ok"] for r in rows) else 1
 
 
+def cmd_check_removed_apis(a: argparse.Namespace) -> int:
+    from .items import load_items
+    from .removed_apis import verify
+
+    rows = verify(load_items(a.items), a.docker)
+    bad = [r for r in rows if not r["ok"]]
+    w = max(len(r["api"]) for r in rows)
+    for r in rows:
+        print(f"{r['library']:10s} {r['api']:{w}s}  {'ok' if r['ok'] else 'FAIL'}")
+        for prob in r["problems"]:
+            print(f"{'':10s}   - {prob}")
+    print(f"\n{len(rows) - len(bad)}/{len(rows)} entries verified")
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(rows, indent=2) + "\n")
+        print(f"wrote {a.out}")
+    return 0 if not bad else 1
+
+
 def cmd_eval(a: argparse.Namespace) -> int:
     from .harness import evaluate, read_jsonl, write_jsonl
     from .items import load_items
@@ -160,6 +179,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", help="write the check table as JSON")
     _sandbox_args(p)
     p.set_defaults(func=cmd_check_items)
+
+    p = sub.add_parser("check-removed-apis", help="verify configs/removed_apis.yaml against every pinned image")
+    p.add_argument("items", nargs="+", help="items whose pinned environments to check in")
+    p.add_argument("--out", default="results/removed_api_checks.json")
+    p.add_argument("--docker", default="docker")
+    p.set_defaults(func=cmd_check_removed_apis)
 
     p = sub.add_parser("eval", help="evaluate generation JSONL files")
     p.add_argument("--items", nargs="+", required=True)

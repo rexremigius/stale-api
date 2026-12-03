@@ -7,8 +7,8 @@ The work split gives this part three hand-offs:
 | Hand-off | Where | Status |
 |---|---|---|
 | Harness: item JSON + completion in, pass/fail + old/new/hybrid labels out | `stale_api/harness.py` (`evaluate`, `evaluate_one`), CLI `eval` / `eval-one` | Done. Run on 50 pilot generations; all 21 real items and the synthetic example pass `check-items` in Docker (§4.3). |
-| Open-model serving | `stale_api/generate.py` + `stale_api/lm.py` (HF on the Mac), `scripts/run_open_model.sh`; `stale_api/api_generate.py` (OpenRouter) for models too big for the Mac | Qwen2.5-Coder 1.5B and 7B: done on a 24 GB Mac (HF, MPS, float16). 32B: OpenRouter runner written and dry-run tested, not yet run (§2.4). The vLLM backend stays for a CUDA machine but hasn't run. |
-| Prior-strength score per item per model | `stale_api/prior.py`, CLI `prior` | Done for 1.5B and 7B on 20 of the 21 real items (no-docs, 10 samples, both measures). `pandas_read_csv_delim_whitespace` was reworded after the first run and needs regenerating (`REAL_ITEMS.md` §5). 32B will get the behavioral measure only. |
+| Open-model serving | `stale_api/generate.py` + `stale_api/lm.py` (HF on the Mac), `scripts/run_open_model.sh`; `stale_api/api_generate.py` (OpenRouter) for models too big for the Mac | Qwen2.5-Coder 1.5B and 7B: done on a 24 GB Mac (HF, MPS, float16). 32B: no-docs baseline done through OpenRouter on 2026-12-02 (all 41 items including the synthetic ones, 10 samples, Cloudflare, $0.04; §2.4). The vLLM backend stays for a CUDA machine but hasn't run. |
+| Prior-strength score per item per model | `stale_api/prior.py`, CLI `prior` | Done for 1.5B and 7B on all 21 items (no-docs, 10 samples, both measures). `pandas_read_csv_delim_whitespace` was regenerated on 2026-11-30 after its rewording (`REAL_ITEMS.md` §5). 32B: behavioral measure only (OpenRouter gives no log-probs), on all 41 items. |
 
 ---
 
@@ -142,6 +142,14 @@ Current environments:
 
 `static_only_old` flags `silent_old_pass` samples that have no runtime evidence at all. These are either API-misuse paths that never executed or AST false positives, so they get reviewed in error analysis rather than silently relabelled.
 
+**Removed APIs outside the item's target.** Models also use APIs that are gone in the pinned version but aren't what the item tests, e.g. `pd.compat.StringIO` while answering the `read_csv` item. Those samples used to show up only as `new_api_fail` or `unrelated_fail`. `configs/removed_apis.yaml` lists 103 such APIs across the four libraries, and every eval record now carries:
+- `other_stale`: the hits, each with its lines and whether it caused the crash
+- `uses_other_stale`, `other_stale_crash`
+
+`failure_mode` doesn't change. An entry is skipped for an item whose own old patterns name it, so the item's target isn't counted twice. Names that working code also has (`list.append`, `np.ptp`) are matched on the crash message only. `check-removed-apis` runs every entry in every pinned image: each must raise there, and the matcher must recognise its error. All 103 passed on 2026-11-30 (`results/removed_api_checks.json`).
+
+In the baselines this explains 17 crashes: `pd.compat.StringIO` (11), `Series.iteritems` (3) and SQLAlchemy 1.x `execute` calls (3). Three of the `StringIO` samples are also `hard_crash_old`: they pass `delim_whitespace=True` on the same line, so the old keyword would have crashed too, but `StringIO` failed first.
+
 ### 4.3 Item-level visibility profile
 
 `check-items` runs each item's `reference_new` (it must pass with label `new`) and `reference_old`. The `reference_old` result records **how the old API shows up under the pinned version**. That lets the analysis split items by whether failure is visible:
@@ -175,6 +183,11 @@ The runtime probe fires on `reference_old` for all four silent items. The after 
 Per (model, item), from `stale_api/prior.py`:
 
 - **Behavioral (all models):** `prior_old_rate` = share of no-docs samples with code that use the old API, statically or at runtime, with a Wilson 95% CI. This is the x-axis of the main figure, because it's the one measure every model has.
+- **Elicitation:** a sample that uses neither API counts as "not old" in `prior_old_rate`, so an item the model sidesteps looks like a weak prior. `elicit_rate` is the share of samples that used the old or the new API at all. `old_share` is the old-API rate among those, with its own Wilson CI. `other_stale_rate` is the share that used a removed API outside the item's target (§4.2).
+  - In the baselines, the 7B never used either API on 4 items in 10 samples: `pandas_fillna_method`, `pandas_groupby_axis`, `pandas_index_is_numeric` and `numpy_string_alias`. Those items' 0.0 means "not measured" and should be left out of the prior-strength figure, or reworded the way `read_csv` was.
+  - When the 1.5B did use either API on `numpy_trapz` and `pandas_applymap`, it always picked the old one (`old_share` 1.0, from 3 samples each), which an old-API rate of 0.3 hides.
+  - The 32B used either API in 89% of samples, but it also never did on `numpy_string_alias` and `pandas_index_is_numeric`. Since the 7B missed both too, the items are the likely cause. The synthetic `syn_np_digitize` didn't elicit either API from the 32B.
+- **No-docs baselines so far** (21 real items, 10 samples each; old-API rate overall / in the `after` bucket): 1.5B 0.14 / 0.13, 7B 0.30 / 0.30, 32B 0.42 / 0.69. The 32B passes as often as the 7B (0.71) but uses the old API more. Its hidden rate is the same as the 7B's (0.14) and its hard-crash rate is higher (0.28 vs 0.16). The 32B was served at an undisclosed precision (§7), so the size trend mixes model size with serving stack.
 - **Log-prob (self-hosted models):** teacher-force `chat_template(no-docs prompt)` + "```python\n" + `probe.prefix`, then score `probe.old` and `probe.new`. We report:
   - `logodds_sum`: whole-continuation log-odds
   - `logodds_mean`: per-token
@@ -213,6 +226,7 @@ Figures: `results/pilot/analysis/fig_failure_modes.png` (silent vs. hard by cond
 - **Hosted models can't be pinned to a weight revision.** We record the model string, the serving provider and its quantization, and the run date. Qwen 32B's only provider reports its precision as "unknown". Flash-Lite shuts down 2027-05-07.
 - **Flash-Lite thinking is "minimal", not off** (§2.2).
 - **Mixed serving stacks.** Small models run in float16 on the Mac; big models run on whatever the provider serves. Size comparisons across that boundary (7B vs 32B) mix precision and serving stack, so the report should say so. A quantized checkpoint must be reported as a separate condition.
+- **The removed-API list is hand-curated.** It covers what our models used plus common removals in the four libraries; anything not on it still lands in `unrelated_fail`. Entries without a static pattern are seen only when the code crashes on them.
 - **Dataset-level gaps** (behavior changes like copy-on-write aren't covered, no silent items in the after bucket, libraries uneven across buckets) are listed in `REAL_ITEMS.md` §6.
 
 ## 8. Commands
@@ -222,10 +236,11 @@ pip install -r requirements.txt && pip install -e . --no-deps
 python -m stale_api validate items/                 # schema + env list
 python -m stale_api build-envs items/               # build and lock sandbox images
 python -m stale_api check-items items/              # reference_new / reference_old self-check
+python -m stale_api check-removed-apis items/       # every configs/removed_apis.yaml entry raises in the pinned images
 scripts/run_open_model.sh qwen2.5-coder-7b        # Mac: generate -> log-probs -> eval -> prior table (env: CONDITIONS, N, ITEMS, OUT)
 python -m stale_api api-generate --model qwen2.5-coder-32b-api --items items/pilot items/real --n 10 --out gens.jsonl --dry-run
 python -m stale_api eval --items items/ --generations gens.jsonl --out eval.jsonl
 python -m stale_api prior --model qwen2.5-coder-32b-api --items items/ --evals eval.jsonl --out prior.csv
 python -m stale_api analyze --evals eval*.jsonl --prior prior*.csv --out-dir results/analysis
-python -m pytest                                    # 132 unit/integration tests (no Docker needed)
+python -m pytest                                    # 292 unit/integration tests (no Docker needed)
 ```

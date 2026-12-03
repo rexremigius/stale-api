@@ -66,3 +66,19 @@ def test_behavioral_rates():
     assert b["n_samples"] == 4 and b["n_with_code"] == 3
     assert b["prior_old_rate"] == pytest.approx(2 / 3)
     assert b["hybrid_rate"] == pytest.approx(1 / 3)
+
+
+def test_old_share_ignores_samples_that_used_neither_api():
+    def row(label, old=False, other=False):
+        return {"item_id": "a", "condition": "no_docs", "model": "m", "api_label": label, "uses_old": old,
+                "exec_status": "crash", "uses_other_stale": other}
+
+    rows = [row("old", True), row("new", other=True)] + [row("neither") for _ in range(8)]
+    b = behavioral(rows, "m")["a"]
+    assert b["prior_old_rate"] == pytest.approx(0.1)  # looks like a weak prior...
+    assert b["n_elicited"] == 2 and b["elicit_rate"] == pytest.approx(0.2)
+    assert b["old_share"] == pytest.approx(0.5)  # ...but it's 1 of the 2 that touched either API
+    assert b["old_share_ci_low"] < 0.5 < b["old_share_ci_high"]
+    assert b["other_stale_rate"] == pytest.approx(0.1)
+    old_file = [{k: v for k, v in r.items() if k != "uses_other_stale"} for r in rows]
+    assert math.isnan(behavioral(old_file, "m")["a"]["other_stale_rate"])

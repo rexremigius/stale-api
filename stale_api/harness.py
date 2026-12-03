@@ -2,7 +2,8 @@
 
 Hand-off contract (work split): give the harness an item and a completion;
 it returns pass/fail plus old/new/hybrid labels. On top of that it splits
-silent old-API use from hard crashes (see classify.py).
+silent old-API use from hard crashes (see classify.py), and records removed
+APIs used outside the item's target (see removed_apis.py).
 
     from stale_api.harness import evaluate_one
     rec = evaluate_one(item_or_path, completion_text)
@@ -23,6 +24,7 @@ from .classify import classify
 from .envs import Env, docker_available, ensure_image
 from .extract import extract_code
 from .items import Item, load_items, make_item
+from .removed_apis import find_other_stale
 from .sandbox import SandboxConfig, run_jobs, runtime_sha
 
 
@@ -96,6 +98,7 @@ def evaluate(
             extraction=p["how"],
         )
         rec.update(classify(item, p["api"], run))
+        rec.update(find_other_stale(item, p["code"], rec.get("crash")))
         rec["api"] = p["api"].to_dict()
         rec["duration_s"] = (run or {}).get("duration_s")
         rec["harness"] = {"version": __version__, "runtime_sha": rsha, "docker": cfg.use_docker}

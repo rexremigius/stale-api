@@ -278,7 +278,7 @@ def _line(src_lines: list[str], lineno: int) -> str:
     return ""
 
 
-def _match_ast(tree: ast.AST, code: str, patterns: list[Pattern], side: str) -> list[Match]:
+def _match_ast(tree: ast.AST, code: str, patterns: list[Pattern], side: str, bare_names: bool = True) -> list[Match]:
     scope = _Scope()
     scope.visit(tree)
     lines = code.splitlines()
@@ -326,7 +326,7 @@ def _match_ast(tree: ast.AST, code: str, patterns: list[Pattern], side: str) -> 
             if p.kind == "symbol":
                 if resolved == p.path and call_ok(p, node):
                     add(p, node)
-                elif (resolved is None and isinstance(base, ast.Name) and scope.unbound(base.id)
+                elif (bare_names and resolved is None and isinstance(base, ast.Name) and scope.unbound(base.id)
                       and tuple([base.id] + attrs) == p.path[-(len(attrs) + 1):] and len(p.path) > len(attrs) + 1
                       and call_ok(p, node)):
                     add(p, node)  # e.g. `select(...)` used without `from sqlalchemy import select`
@@ -380,8 +380,11 @@ def _match_regex(code: str, patterns: list[Pattern], side: str) -> list[Match]:
     return out
 
 
-def label_api(code: str | None, old_patterns: list[str], new_patterns: list[str]) -> ApiLabel:
-    """Label code as old / new / hybrid / neither with respect to the given patterns."""
+def label_api(code: str | None, old_patterns: list[str], new_patterns: list[str], bare_names: bool = True) -> ApiLabel:
+    """Label code as old / new / hybrid / neither with respect to the given patterns.
+
+    bare_names=False turns off the unbound-bare-name rule (module docstring).
+    """
     if code is None or not code.strip():
         return ApiLabel(label="no_code", method="none")
     old_p = [parse_pattern(p) for p in old_patterns]
@@ -392,6 +395,6 @@ def label_api(code: str | None, old_patterns: list[str], new_patterns: list[str]
         old = _match_regex(code, old_p, "old")
         new = _match_regex(code, new_p, "new")
         return ApiLabel(label=_combine(old, new), method="regex", old_matches=old, new_matches=new, parse_error=str(e))
-    old = _match_ast(tree, code, old_p, "old")
-    new = _match_ast(tree, code, new_p, "new")
+    old = _match_ast(tree, code, old_p, "old", bare_names)
+    new = _match_ast(tree, code, new_p, "new", bare_names)
     return ApiLabel(label=_combine(old, new), method="ast", old_matches=old, new_matches=new)
