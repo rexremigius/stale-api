@@ -1,0 +1,257 @@
+# Removed APIs that a model may use *outside* an item's own target, e.g.
+# `pd.compat.StringIO` while answering the read_csv item. The harness records
+# hits in `other_stale` on every eval record, next to the item labels (it does
+# not change failure_mode). An entry is skipped for an item whose own
+# old_api_patterns name the same thing, so an item's target is never counted twice.
+#
+# Each library has:
+#   preamble  imports for the `check` snippets
+#   symbols   module attributes. Matched statically (import aliases resolved); a
+#             crash on that line whose message names the symbol counts as caused by it.
+#   apis      methods and keywords:
+#               static  api_match patterns, only where the name can't hit working
+#                       code (so no `.append()`: lists have it). Without one, the
+#                       entry is seen only when the code crashes on it.
+#               crash   regex on "ExcType: message" of a crash in the model's code
+#               check   snippet that must raise in the pinned version
+#               key     optional; the name compared with an item's own old patterns
+#                       (default: the keyword, else the last name in `api`)
+#
+# `python -m stale_api check-removed-apis items/` runs every check in every pinned
+# image where the library is installed. Each must raise there, and the crash rule
+# above must recognise the error. Results: results/removed_api_checks.json.
+
+pandas:
+  preamble: "import io; import pandas as pd"
+  symbols:
+    - pandas.compat.StringIO
+    - pandas.np
+    - pandas.datetime
+    - pandas.Panel
+    - pandas.value_counts
+    - pandas.util.testing
+    - pandas.Int64Index
+    - pandas.UInt64Index
+    - pandas.Float64Index
+  apis:
+    - api: DataFrame.append
+      crash: "'(?:DataFrame|Series)' object has no attribute 'append'"
+      check: "pd.DataFrame({'a': [1]}).append(pd.DataFrame({'a': [2]}))"
+    - api: DataFrame.iteritems
+      static: [".iteritems"]
+      crash: "'(?:DataFrame|Series)' object has no attribute 'iteritems'"
+      check: "pd.Series([1]).iteritems()"
+    - api: DataFrame.applymap
+      static: [".applymap"]
+      crash: "object has no attribute 'applymap'"
+      check: "pd.DataFrame({'a': [1]}).applymap(str)"
+    - api: DataFrame.ix
+      crash: "'(?:DataFrame|Series)' object has no attribute 'ix'"
+      check: "pd.DataFrame({'a': [1]}).ix[0]"
+    - api: DataFrame.fillna(method=)
+      static: [".fillna(method=)"]
+      crash: "fillna\\(\\) got an unexpected keyword argument 'method'"
+      check: "pd.Series([1.0, None]).fillna(method='ffill')"
+    - api: DataFrame.pad
+      crash: "'(?:DataFrame|Series)' object has no attribute 'pad'"
+      check: "pd.DataFrame({'a': [1]}).pad()"
+    - api: DataFrame.backfill
+      static: [".backfill()"]
+      crash: "'(?:DataFrame|Series)' object has no attribute 'backfill'"
+      check: "pd.DataFrame({'a': [1]}).backfill()"
+    - api: DataFrame.groupby(axis=)
+      static: [".groupby(axis=)"]
+      crash: "groupby\\(\\) got an unexpected keyword argument 'axis'"
+      check: "pd.DataFrame({'a': [1]}).groupby('a', axis=0)"
+    - api: pandas.read_csv(delim_whitespace=)
+      static: ["pandas.read_csv(delim_whitespace=)", "pandas.read_table(delim_whitespace=)"]
+      crash: "got an unexpected keyword argument 'delim_whitespace'"
+      check: "pd.read_csv(io.StringIO('a b\\n1 2'), delim_whitespace=True)"
+    - api: pandas.read_csv(squeeze=)
+      static: ["pandas.read_csv(squeeze=)", "pandas.read_table(squeeze=)"]
+      crash: "got an unexpected keyword argument 'squeeze'"
+      check: "pd.read_csv(io.StringIO('a\\n1'), squeeze=True)"
+    - api: pandas.read_csv(error_bad_lines=)
+      static: ["pandas.read_csv(error_bad_lines=)", "pandas.read_table(error_bad_lines=)",
+               "pandas.read_csv(warn_bad_lines=)", "pandas.read_table(warn_bad_lines=)"]
+      crash: "got an unexpected keyword argument '(?:error|warn)_bad_lines'"
+      check: "pd.read_csv(io.StringIO('a\\n1'), error_bad_lines=False)"
+    - api: pandas.read_csv(infer_datetime_format=)
+      static: ["pandas.read_csv(infer_datetime_format=)", "pandas.read_table(infer_datetime_format=)"]
+      crash: "read_(?:csv|table)\\(\\) got an unexpected keyword argument 'infer_datetime_format'"
+      check: "pd.read_csv(io.StringIO('a\\n2020-01-01'), infer_datetime_format=True)"
+    - api: pandas.concat(join_axes=)
+      static: ["pandas.concat(join_axes=)"]
+      crash: "concat\\(\\) got an unexpected keyword argument 'join_axes'"
+      check: "pd.concat([pd.DataFrame({'a': [1]})], join_axes=[0])"
+    - api: Series.dt.weekofyear
+      crash: "'(?:DatetimeProperties|DatetimeIndex)' object has no attribute '(?:weekofyear|week)'"
+      check: "pd.Series(pd.to_datetime(['2020-01-01'])).dt.weekofyear"
+    - api: Index.is_numeric
+      crash: "'\\w*Index' object has no attribute 'is_(?:numeric|integer|floating|boolean|object|categorical|interval)'"
+      check: "pd.Index([1]).is_numeric()"
+    - api: DataFrame.lookup
+      crash: "'DataFrame' object has no attribute 'lookup'"
+      check: "pd.DataFrame({'a': [1]}).lookup([0], ['a'])"
+    - api: DataFrame.swapaxes
+      crash: "'(?:DataFrame|Series)' object has no attribute 'swapaxes'"
+      check: "pd.DataFrame({'a': [1]}).swapaxes(0, 1)"
+    - api: DataFrame.bool
+      crash: "'(?:DataFrame|Series)' object has no attribute 'bool'"
+      check: "pd.Series([True]).bool()"
+    - api: DataFrame.mad
+      crash: "'(?:DataFrame|Series)' object has no attribute 'mad'"
+      check: "pd.Series([1]).mad()"
+    - api: DataFrame.first(offset)
+      crash: "'(?:DataFrame|Series)' object has no attribute '(?:first|last)'"
+      check: "pd.DataFrame({'a': [1]}, index=pd.to_datetime(['2020-01-01'])).first('1D')"
+    - api: DataFrame.sort
+      crash: "'(?:DataFrame|Series)' object has no attribute 'sort'"
+      check: "pd.DataFrame({'a': [1]}).sort('a')"
+    - api: DataFrame.as_matrix
+      static: [".as_matrix()"]
+      crash: "'(?:DataFrame|Series)' object has no attribute 'as_matrix'"
+      check: "pd.DataFrame({'a': [1]}).as_matrix()"
+    - api: DataFrame.get_value
+      crash: "'(?:DataFrame|Series)' object has no attribute '(?:get|set)_value'"
+      check: "pd.Series([1]).get_value(0)"
+    - api: Series.ptp
+      crash: "'(?:DataFrame|Series)' object has no attribute 'ptp'"
+      check: "pd.Series([1]).ptp()"
+    - api: Series.nonzero
+      crash: "'Series' object has no attribute 'nonzero'"
+      check: "pd.Series([1]).nonzero()"
+    - api: offset alias H/T/S/M/Y (pandas 3 wants h/min/s/ME/YE)
+      key: freq_alias
+      crash: "Invalid frequency: (?:H|BH|T|S|L|U|N|M|BM|SM|Q|BQ|A|Y|BA|BY)\\b"
+      check: "pd.date_range('2020', periods=2, freq='H')"
+
+numpy:
+  preamble: "import numpy as np"
+  symbols:
+    - numpy.float
+    - numpy.int
+    - numpy.complex
+    - numpy.object
+    - numpy.str
+    - numpy.unicode
+    - numpy.float_
+    - numpy.complex_
+    - numpy.string_
+    - numpy.unicode_
+    - numpy.int0
+    - numpy.uint0
+    - numpy.bool8
+    - numpy.object0
+    - numpy.NaN
+    - numpy.NAN
+    - numpy.Inf
+    - numpy.PINF
+    - numpy.NINF
+    - numpy.Infinity
+    - numpy.infty
+    - numpy.product
+    - numpy.cumproduct
+    - numpy.sometrue
+    - numpy.alltrue
+    - numpy.round_
+    - numpy.asfarray
+    - numpy.msort
+    - numpy.find_common_type
+    - numpy.cast
+    - numpy.trapz
+    - numpy.in1d
+    - numpy.math
+    - numpy.compat
+    - numpy.mat
+    - numpy.safe_eval
+    - numpy.issubclass_
+    - numpy.set_string_function
+    - numpy.recfromcsv
+    - numpy.recfromtxt
+    - numpy.disp
+    - numpy.deprecate
+  apis:
+    - api: ndarray.ptp
+      crash: "'numpy\\.ndarray' object has no attribute 'ptp'"
+      check: "np.array([1]).ptp()"
+    - api: ndarray.newbyteorder
+      static: [".newbyteorder()"]
+      crash: "object has no attribute 'newbyteorder'"
+      check: "np.array([1]).newbyteorder()"
+    - api: ndarray.itemset
+      static: [".itemset()"]
+      crash: "object has no attribute 'itemset'"
+      check: "np.array([1]).itemset(0, 2)"
+
+sqlalchemy:
+  preamble: "import sqlalchemy as sa"
+  symbols:
+    - sqlalchemy.orm.relation
+  apis:
+    - api: Engine.execute
+      crash: "'(?:Engine|OptionEngine)' object has no attribute 'execute'"
+      check: "sa.create_engine('sqlite://').execute('select 1')"
+    - api: Engine.scalar
+      crash: "'(?:Engine|OptionEngine)' object has no attribute 'scalar'"
+      check: "sa.create_engine('sqlite://').scalar('select 1')"
+    - api: Engine.table_names
+      crash: "'(?:Engine|OptionEngine)' object has no attribute 'table_names'"
+      check: "sa.create_engine('sqlite://').table_names()"
+    - api: Engine.has_table
+      crash: "'(?:Engine|OptionEngine)' object has no attribute 'has_table'"
+      check: "sa.create_engine('sqlite://').has_table('t')"
+    - api: Engine.run_callable
+      static: [".run_callable()"]
+      crash: "object has no attribute 'run_callable'"
+      check: "sa.create_engine('sqlite://').run_callable(lambda c: 1)"
+    - api: statement.execute()
+      crash: "'(?:TextClause|Select|Insert|Update|Delete)' object has no attribute 'execute'"
+      check: "sa.text('select 1').execute()"
+    - api: execute(raw SQL string)
+      key: raw_sql_string
+      crash: "ObjectNotExecutableError: Not an executable object"
+      check: "sa.create_engine('sqlite://').connect().execute('select 1')"
+    - api: select([...])
+      crash: "Column expression, FROM clause, or other columns clause element expected, got \\["
+      check: "sa.select([sa.column('a')])"
+    - api: sqlalchemy.MetaData(bind=)
+      static: ["sqlalchemy.MetaData(bind=)"]
+      crash: "MetaData\\.__init__\\(\\) got an unexpected keyword argument 'bind'"
+      check: "sa.MetaData(bind=sa.create_engine('sqlite://'))"
+    - api: sqlalchemy.Table(autoload=)
+      static: ["sqlalchemy.Table(autoload=)"]
+      crash: "got 'autoload'"
+      check: "sa.Table('t', sa.MetaData(), sa.Column('a', sa.Integer), autoload=True)"
+    - api: sqlalchemy.create_engine(convert_unicode=)
+      static: ["sqlalchemy.create_engine(convert_unicode=)"]
+      crash: "Invalid argument\\(s\\) 'convert_unicode'"
+      check: "sa.create_engine('sqlite://', convert_unicode=True)"
+
+pydantic:
+  preamble: "import pydantic"
+  symbols:
+    - pydantic.BaseSettings
+    - pydantic.error_wrappers.ErrorWrapper
+    - pydantic.stricturl
+    - pydantic.ConstrainedInt
+    - pydantic.ConstrainedFloat
+    - pydantic.ConstrainedStr
+    - pydantic.ConstrainedList
+  apis:
+    - api: pydantic.Field(regex=)
+      static: ["pydantic.Field(regex=)"]
+      crash: "`regex` is removed"
+      check: "pydantic.Field(regex='a')"
+    - api: pydantic.Field(const=)
+      static: ["pydantic.Field(const=)"]
+      crash: "`const` is removed"
+      check: "pydantic.Field(const=True)"
+    - api: pydantic.constr(regex=)
+      static: ["pydantic.constr(regex=)"]
+      crash: "constr\\(\\) got an unexpected keyword argument 'regex'"
+      check: "pydantic.constr(regex='a')"
+    - api: pydantic.conlist(min_items=)
+      static: ["pydantic.conlist(min_items=)", "pydantic.conlist(max_items=)"]
+      crash: "conlist\\(\\) got an unexpected keyword argument '(?:min|max)_items'"
+      check: "pydantic.conlist(int, min_items=1)"

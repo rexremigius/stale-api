@@ -1,0 +1,1347 @@
+[
+  {
+    "api": "pandas.compat.StringIO",
+    "library": "pandas",
+    "key": "StringIO",
+    "static": [
+      "pandas.compat.StringIO"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'pandas.compat' has no attribute 'StringIO'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.np",
+    "library": "pandas",
+    "key": "np",
+    "static": [
+      "pandas.np"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'pandas' has no attribute 'np'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.datetime",
+    "library": "pandas",
+    "key": "datetime",
+    "static": [
+      "pandas.datetime"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'pandas' has no attribute 'datetime'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.Panel",
+    "library": "pandas",
+    "key": "Panel",
+    "static": [
+      "pandas.Panel"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'pandas' has no attribute 'Panel'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.value_counts",
+    "library": "pandas",
+    "key": "value_counts",
+    "static": [
+      "pandas.value_counts"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'pandas' has no attribute 'value_counts'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.util.testing",
+    "library": "pandas",
+    "key": "testing",
+    "static": [
+      "pandas.util.testing"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'pandas.util' has no attribute 'testing'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.Int64Index",
+    "library": "pandas",
+    "key": "Int64Index",
+    "static": [
+      "pandas.Int64Index"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'pandas' has no attribute 'Int64Index'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.UInt64Index",
+    "library": "pandas",
+    "key": "UInt64Index",
+    "static": [
+      "pandas.UInt64Index"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'pandas' has no attribute 'UInt64Index'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.Float64Index",
+    "library": "pandas",
+    "key": "Float64Index",
+    "static": [
+      "pandas.Float64Index"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'pandas' has no attribute 'Float64Index'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.append",
+    "library": "pandas",
+    "key": "append",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DataFrame' object has no attribute 'append'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.iteritems",
+    "library": "pandas",
+    "key": "iteritems",
+    "static": [
+      ".iteritems"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'Series' object has no attribute 'iteritems'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.applymap",
+    "library": "pandas",
+    "key": "applymap",
+    "static": [
+      ".applymap"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DataFrame' object has no attribute 'applymap'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.ix",
+    "library": "pandas",
+    "key": "ix",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DataFrame' object has no attribute 'ix'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.fillna(method=)",
+    "library": "pandas",
+    "key": "method",
+    "static": [
+      ".fillna(method=)"
+    ],
+    "envs": {
+      "pandas==3.0.6": "TypeError: NDFrame.fillna() got an unexpected keyword argument 'method'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.pad",
+    "library": "pandas",
+    "key": "pad",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DataFrame' object has no attribute 'pad'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.backfill",
+    "library": "pandas",
+    "key": "backfill",
+    "static": [
+      ".backfill()"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DataFrame' object has no attribute 'backfill'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.groupby(axis=)",
+    "library": "pandas",
+    "key": "axis",
+    "static": [
+      ".groupby(axis=)"
+    ],
+    "envs": {
+      "pandas==3.0.6": "TypeError: DataFrame.groupby() got an unexpected keyword argument 'axis'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.read_csv(delim_whitespace=)",
+    "library": "pandas",
+    "key": "delim_whitespace",
+    "static": [
+      "pandas.read_csv(delim_whitespace=)",
+      "pandas.read_table(delim_whitespace=)"
+    ],
+    "envs": {
+      "pandas==3.0.6": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.read_csv(squeeze=)",
+    "library": "pandas",
+    "key": "squeeze",
+    "static": [
+      "pandas.read_csv(squeeze=)",
+      "pandas.read_table(squeeze=)"
+    ],
+    "envs": {
+      "pandas==3.0.6": "TypeError: read_csv() got an unexpected keyword argument 'squeeze'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.read_csv(error_bad_lines=)",
+    "library": "pandas",
+    "key": "error_bad_lines",
+    "static": [
+      "pandas.read_csv(error_bad_lines=)",
+      "pandas.read_table(error_bad_lines=)",
+      "pandas.read_csv(warn_bad_lines=)",
+      "pandas.read_table(warn_bad_lines=)"
+    ],
+    "envs": {
+      "pandas==3.0.6": "TypeError: read_csv() got an unexpected keyword argument 'error_bad_lines'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.read_csv(infer_datetime_format=)",
+    "library": "pandas",
+    "key": "infer_datetime_format",
+    "static": [
+      "pandas.read_csv(infer_datetime_format=)",
+      "pandas.read_table(infer_datetime_format=)"
+    ],
+    "envs": {
+      "pandas==3.0.6": "TypeError: read_csv() got an unexpected keyword argument 'infer_datetime_format'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pandas.concat(join_axes=)",
+    "library": "pandas",
+    "key": "join_axes",
+    "static": [
+      "pandas.concat(join_axes=)"
+    ],
+    "envs": {
+      "pandas==3.0.6": "TypeError: concat() got an unexpected keyword argument 'join_axes'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "Series.dt.weekofyear",
+    "library": "pandas",
+    "key": "weekofyear",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DatetimeProperties' object has no attribute 'weekofyear'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "Index.is_numeric",
+    "library": "pandas",
+    "key": "is_numeric",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'Index' object has no attribute 'is_numeric'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.lookup",
+    "library": "pandas",
+    "key": "lookup",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DataFrame' object has no attribute 'lookup'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.swapaxes",
+    "library": "pandas",
+    "key": "swapaxes",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DataFrame' object has no attribute 'swapaxes'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.bool",
+    "library": "pandas",
+    "key": "bool",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'Series' object has no attribute 'bool'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.mad",
+    "library": "pandas",
+    "key": "mad",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'Series' object has no attribute 'mad'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.first(offset)",
+    "library": "pandas",
+    "key": "first",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DataFrame' object has no attribute 'first'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.sort",
+    "library": "pandas",
+    "key": "sort",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DataFrame' object has no attribute 'sort'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.as_matrix",
+    "library": "pandas",
+    "key": "as_matrix",
+    "static": [
+      ".as_matrix()"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'DataFrame' object has no attribute 'as_matrix'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "DataFrame.get_value",
+    "library": "pandas",
+    "key": "get_value",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'Series' object has no attribute 'get_value'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "Series.ptp",
+    "library": "pandas",
+    "key": "ptp",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'Series' object has no attribute 'ptp'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "Series.nonzero",
+    "library": "pandas",
+    "key": "nonzero",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'Series' object has no attribute 'nonzero'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "offset alias H/T/S/M/Y (pandas 3 wants h/min/s/ME/YE)",
+    "library": "pandas",
+    "key": "freq_alias",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "ValueError: Invalid frequency: H. Failed to parse with error message: ValueError(\"Invalid frequency: H. Failed to parse with error message: KeyError('H'). Did you mean h?\") Did you mean h?"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.float",
+    "library": "numpy",
+    "key": "float",
+    "static": [
+      "numpy.float"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'float'.\n`np.float` was a deprecated alias for the builtin `float`. To avoid this error in existing code, use `float` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.float64` here.\nThe aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:\n    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'float'.\n`np.float` was a deprecated alias for the builtin `float`. To avoid this error in existing code, use `float` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.float64` here.\nThe aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:\n    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.int",
+    "library": "numpy",
+    "key": "int",
+    "static": [
+      "numpy.int"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'int'.\n`np.int` was a deprecated alias for the builtin `int`. To avoid this error in existing code, use `int` by itself. Doing this will not modify any behavior and is safe. When replacing `np.int`, you may wish to use e.g. `np.int64` or `np.int32` to specify the precision. If you wish to review your current use, check the release note link for additional information.\nThe aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:\n    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'int'.\n`np.int` was a deprecated alias for the builtin `int`. To avoid this error in existing code, use `int` by itself. Doing this will not modify any behavior and is safe. When replacing `np.int`, you may wish to use e.g. `np.int64` or `np.int32` to specify the precision. If you wish to review your current use, check the release note link for additional information.\nThe aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:\n    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.complex",
+    "library": "numpy",
+    "key": "complex",
+    "static": [
+      "numpy.complex"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'complex'.\n`np.complex` was a deprecated alias for the builtin `complex`. To avoid this error in existing code, use `complex` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.complex128` here.\nThe aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:\n    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'complex'.\n`np.complex` was a deprecated alias for the builtin `complex`. To avoid this error in existing code, use `complex` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.complex128` here.\nThe aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:\n    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.object",
+    "library": "numpy",
+    "key": "object",
+    "static": [
+      "numpy.object"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'object'.\n`np.object` was a deprecated alias for the builtin `object`. To avoid this error in existing code, use `object` by itself. Doing this will not modify any behavior and is safe. \nThe aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:\n    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'object'.\n`np.object` was a deprecated alias for the builtin `object`. To avoid this error in existing code, use `object` by itself. Doing this will not modify any behavior and is safe. \nThe aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:\n    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.str",
+    "library": "numpy",
+    "key": "str",
+    "static": [
+      "numpy.str"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'str'.\n`np.str` was a deprecated alias for the builtin `str`. To avoid this error in existing code, use `str` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.str_` here.\nThe aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:\n    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'str'.\n`np.str` was a deprecated alias for the builtin `str`. To avoid this error in existing code, use `str` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.str_` here.\nThe aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:\n    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.unicode",
+    "library": "numpy",
+    "key": "unicode",
+    "static": [
+      "numpy.unicode"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'unicode'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'unicode'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.float_",
+    "library": "numpy",
+    "key": "float_",
+    "static": [
+      "numpy.float_"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.float_` was removed in the NumPy 2.0 release. Use `np.float64` instead.",
+      "numpy==2.4.6": "AttributeError: `np.float_` was removed in the NumPy 2.0 release. Use `np.float64` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.complex_",
+    "library": "numpy",
+    "key": "complex_",
+    "static": [
+      "numpy.complex_"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.complex_` was removed in the NumPy 2.0 release. Use `np.complex128` instead.",
+      "numpy==2.4.6": "AttributeError: `np.complex_` was removed in the NumPy 2.0 release. Use `np.complex128` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.string_",
+    "library": "numpy",
+    "key": "string_",
+    "static": [
+      "numpy.string_"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.string_` was removed in the NumPy 2.0 release. Use `np.bytes_` instead.",
+      "numpy==2.4.6": "AttributeError: `np.string_` was removed in the NumPy 2.0 release. Use `np.bytes_` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.unicode_",
+    "library": "numpy",
+    "key": "unicode_",
+    "static": [
+      "numpy.unicode_"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.unicode_` was removed in the NumPy 2.0 release. Use `np.str_` instead.",
+      "numpy==2.4.6": "AttributeError: `np.unicode_` was removed in the NumPy 2.0 release. Use `np.str_` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.int0",
+    "library": "numpy",
+    "key": "int0",
+    "static": [
+      "numpy.int0"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'int0'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'int0'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.uint0",
+    "library": "numpy",
+    "key": "uint0",
+    "static": [
+      "numpy.uint0"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'uint0'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'uint0'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.bool8",
+    "library": "numpy",
+    "key": "bool8",
+    "static": [
+      "numpy.bool8"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'bool8'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'bool8'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.object0",
+    "library": "numpy",
+    "key": "object0",
+    "static": [
+      "numpy.object0"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'object0'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'object0'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.NaN",
+    "library": "numpy",
+    "key": "NaN",
+    "static": [
+      "numpy.NaN"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.NaN` was removed in the NumPy 2.0 release. Use `np.nan` instead.",
+      "numpy==2.4.6": "AttributeError: `np.NaN` was removed in the NumPy 2.0 release. Use `np.nan` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.NAN",
+    "library": "numpy",
+    "key": "NAN",
+    "static": [
+      "numpy.NAN"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'NAN'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'NAN'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.Inf",
+    "library": "numpy",
+    "key": "Inf",
+    "static": [
+      "numpy.Inf"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.Inf` was removed in the NumPy 2.0 release. Use `np.inf` instead.",
+      "numpy==2.4.6": "AttributeError: `np.Inf` was removed in the NumPy 2.0 release. Use `np.inf` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.PINF",
+    "library": "numpy",
+    "key": "PINF",
+    "static": [
+      "numpy.PINF"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.PINF` was removed in the NumPy 2.0 release. Use `np.inf` instead.",
+      "numpy==2.4.6": "AttributeError: `np.PINF` was removed in the NumPy 2.0 release. Use `np.inf` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.NINF",
+    "library": "numpy",
+    "key": "NINF",
+    "static": [
+      "numpy.NINF"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.NINF` was removed in the NumPy 2.0 release. Use `-np.inf` instead.",
+      "numpy==2.4.6": "AttributeError: `np.NINF` was removed in the NumPy 2.0 release. Use `-np.inf` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.Infinity",
+    "library": "numpy",
+    "key": "Infinity",
+    "static": [
+      "numpy.Infinity"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.Infinity` was removed in the NumPy 2.0 release. Use `np.inf` instead.",
+      "numpy==2.4.6": "AttributeError: `np.Infinity` was removed in the NumPy 2.0 release. Use `np.inf` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.infty",
+    "library": "numpy",
+    "key": "infty",
+    "static": [
+      "numpy.infty"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.infty` was removed in the NumPy 2.0 release. Use `np.inf` instead.",
+      "numpy==2.4.6": "AttributeError: `np.infty` was removed in the NumPy 2.0 release. Use `np.inf` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.product",
+    "library": "numpy",
+    "key": "product",
+    "static": [
+      "numpy.product"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'product'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'product'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.cumproduct",
+    "library": "numpy",
+    "key": "cumproduct",
+    "static": [
+      "numpy.cumproduct"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'cumproduct'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'cumproduct'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.sometrue",
+    "library": "numpy",
+    "key": "sometrue",
+    "static": [
+      "numpy.sometrue"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.sometrue` was removed in the NumPy 2.0 release. Use `np.any` instead.",
+      "numpy==2.4.6": "AttributeError: `np.sometrue` was removed in the NumPy 2.0 release. Use `np.any` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.alltrue",
+    "library": "numpy",
+    "key": "alltrue",
+    "static": [
+      "numpy.alltrue"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.alltrue` was removed in the NumPy 2.0 release. Use `np.all` instead.",
+      "numpy==2.4.6": "AttributeError: `np.alltrue` was removed in the NumPy 2.0 release. Use `np.all` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.round_",
+    "library": "numpy",
+    "key": "round_",
+    "static": [
+      "numpy.round_"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.round_` was removed in the NumPy 2.0 release. Use `np.round` instead.",
+      "numpy==2.4.6": "AttributeError: `np.round_` was removed in the NumPy 2.0 release. Use `np.round` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.asfarray",
+    "library": "numpy",
+    "key": "asfarray",
+    "static": [
+      "numpy.asfarray"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.asfarray` was removed in the NumPy 2.0 release. Use `np.asarray` with a proper dtype instead.",
+      "numpy==2.4.6": "AttributeError: `np.asfarray` was removed in the NumPy 2.0 release. Use `np.asarray` with a proper dtype instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.msort",
+    "library": "numpy",
+    "key": "msort",
+    "static": [
+      "numpy.msort"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'msort'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'msort'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.find_common_type",
+    "library": "numpy",
+    "key": "find_common_type",
+    "static": [
+      "numpy.find_common_type"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.find_common_type` was removed in the NumPy 2.0 release. Use `numpy.promote_types` or `numpy.result_type` instead. To achieve semantics for the `scalar_types` argument, use `numpy.result_type` and pass the Python values `0`, `0.0`, or `0j`.",
+      "numpy==2.4.6": "AttributeError: `np.find_common_type` was removed in the NumPy 2.0 release. Use `numpy.promote_types` or `numpy.result_type` instead. To achieve semantics for the `scalar_types` argument, use `numpy.result_type` and pass the Python values `0`, `0.0`, or `0j`."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.cast",
+    "library": "numpy",
+    "key": "cast",
+    "static": [
+      "numpy.cast"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.cast` was removed in the NumPy 2.0 release. Use `np.asarray(arr, dtype=dtype)` instead.",
+      "numpy==2.4.6": "AttributeError: `np.cast` was removed in the NumPy 2.0 release. Use `np.asarray(arr, dtype=dtype)` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.trapz",
+    "library": "numpy",
+    "key": "trapz",
+    "static": [
+      "numpy.trapz"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'trapz'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'trapz'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.in1d",
+    "library": "numpy",
+    "key": "in1d",
+    "static": [
+      "numpy.in1d"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'in1d'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'in1d'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.math",
+    "library": "numpy",
+    "key": "math",
+    "static": [
+      "numpy.math"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'math'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'math'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.compat",
+    "library": "numpy",
+    "key": "compat",
+    "static": [
+      "numpy.compat"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'compat'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'compat'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.mat",
+    "library": "numpy",
+    "key": "mat",
+    "static": [
+      "numpy.mat"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.mat` was removed in the NumPy 2.0 release. Use `np.asmatrix` instead.",
+      "numpy==2.4.6": "AttributeError: `np.mat` was removed in the NumPy 2.0 release. Use `np.asmatrix` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.safe_eval",
+    "library": "numpy",
+    "key": "safe_eval",
+    "static": [
+      "numpy.safe_eval"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.safe_eval` was removed in the NumPy 2.0 release. Use `ast.literal_eval` instead.",
+      "numpy==2.4.6": "AttributeError: `np.safe_eval` was removed in the NumPy 2.0 release. Use `ast.literal_eval` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.issubclass_",
+    "library": "numpy",
+    "key": "issubclass_",
+    "static": [
+      "numpy.issubclass_"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.issubclass_` was removed in the NumPy 2.0 release. Use `issubclass` builtin instead.",
+      "numpy==2.4.6": "AttributeError: `np.issubclass_` was removed in the NumPy 2.0 release. Use `issubclass` builtin instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.set_string_function",
+    "library": "numpy",
+    "key": "set_string_function",
+    "static": [
+      "numpy.set_string_function"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.set_string_function` was removed in the NumPy 2.0 release. Use `np.set_printoptions` instead with a formatter for custom printing of NumPy objects.",
+      "numpy==2.4.6": "AttributeError: `np.set_string_function` was removed in the NumPy 2.0 release. Use `np.set_printoptions` instead with a formatter for custom printing of NumPy objects."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.recfromcsv",
+    "library": "numpy",
+    "key": "recfromcsv",
+    "static": [
+      "numpy.recfromcsv"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.recfromcsv` was removed in the NumPy 2.0 release. Use `np.genfromtxt` with comma delimiter instead.",
+      "numpy==2.4.6": "AttributeError: `np.recfromcsv` was removed in the NumPy 2.0 release. Use `np.genfromtxt` with comma delimiter instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.recfromtxt",
+    "library": "numpy",
+    "key": "recfromtxt",
+    "static": [
+      "numpy.recfromtxt"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.recfromtxt` was removed in the NumPy 2.0 release. Use `np.genfromtxt` instead.",
+      "numpy==2.4.6": "AttributeError: `np.recfromtxt` was removed in the NumPy 2.0 release. Use `np.genfromtxt` instead."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.disp",
+    "library": "numpy",
+    "key": "disp",
+    "static": [
+      "numpy.disp"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: module 'numpy' has no attribute 'disp'",
+      "numpy==2.4.6": "AttributeError: module 'numpy' has no attribute 'disp'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "numpy.deprecate",
+    "library": "numpy",
+    "key": "deprecate",
+    "static": [
+      "numpy.deprecate"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: `np.deprecate` was removed in the NumPy 2.0 release. Emit `DeprecationWarning` with `warnings.warn` directly, or use `warnings.deprecated`.",
+      "numpy==2.4.6": "AttributeError: `np.deprecate` was removed in the NumPy 2.0 release. Emit `DeprecationWarning` with `warnings.warn` directly, or use `typing.deprecated`."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "ndarray.ptp",
+    "library": "numpy",
+    "key": "ptp",
+    "static": [],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'numpy.ndarray' object has no attribute 'ptp'",
+      "numpy==2.4.6": "AttributeError: 'numpy.ndarray' object has no attribute 'ptp'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "ndarray.newbyteorder",
+    "library": "numpy",
+    "key": "newbyteorder",
+    "static": [
+      ".newbyteorder()"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'numpy.ndarray' object has no attribute 'newbyteorder'",
+      "numpy==2.4.6": "AttributeError: 'numpy.ndarray' object has no attribute 'newbyteorder'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "ndarray.itemset",
+    "library": "numpy",
+    "key": "itemset",
+    "static": [
+      ".itemset()"
+    ],
+    "envs": {
+      "pandas==3.0.6": "AttributeError: 'numpy.ndarray' object has no attribute 'itemset'",
+      "numpy==2.4.6": "AttributeError: 'numpy.ndarray' object has no attribute 'itemset'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "sqlalchemy.orm.relation",
+    "library": "sqlalchemy",
+    "key": "relation",
+    "static": [
+      "sqlalchemy.orm.relation"
+    ],
+    "envs": {
+      "sqlalchemy==2.1.8": "AttributeError: module 'sqlalchemy.orm' has no attribute 'relation'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "Engine.execute",
+    "library": "sqlalchemy",
+    "key": "execute",
+    "static": [],
+    "envs": {
+      "sqlalchemy==2.1.8": "AttributeError: 'Engine' object has no attribute 'execute'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "Engine.scalar",
+    "library": "sqlalchemy",
+    "key": "scalar",
+    "static": [],
+    "envs": {
+      "sqlalchemy==2.1.8": "AttributeError: 'Engine' object has no attribute 'scalar'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "Engine.table_names",
+    "library": "sqlalchemy",
+    "key": "table_names",
+    "static": [],
+    "envs": {
+      "sqlalchemy==2.1.8": "AttributeError: 'Engine' object has no attribute 'table_names'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "Engine.has_table",
+    "library": "sqlalchemy",
+    "key": "has_table",
+    "static": [],
+    "envs": {
+      "sqlalchemy==2.1.8": "AttributeError: 'Engine' object has no attribute 'has_table'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "Engine.run_callable",
+    "library": "sqlalchemy",
+    "key": "run_callable",
+    "static": [
+      ".run_callable()"
+    ],
+    "envs": {
+      "sqlalchemy==2.1.8": "AttributeError: 'Engine' object has no attribute 'run_callable'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "statement.execute()",
+    "library": "sqlalchemy",
+    "key": "execute",
+    "static": [],
+    "envs": {
+      "sqlalchemy==2.1.8": "AttributeError: 'TextClause' object has no attribute 'execute'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "execute(raw SQL string)",
+    "library": "sqlalchemy",
+    "key": "raw_sql_string",
+    "static": [],
+    "envs": {
+      "sqlalchemy==2.1.8": "ObjectNotExecutableError: Not an executable object: 'select 1'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "select([...])",
+    "library": "sqlalchemy",
+    "key": "select",
+    "static": [],
+    "envs": {
+      "sqlalchemy==2.1.8": "ArgumentError: Column expression, FROM clause, or other columns clause element expected, got [<sqlalchemy.sql.elements.ColumnClause at 0xffff8456a660; a>]. Did you mean to say select(<sqlalchemy.sql.elements.ColumnClause at 0xffff8456a660; a>)?"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "sqlalchemy.MetaData(bind=)",
+    "library": "sqlalchemy",
+    "key": "bind",
+    "static": [
+      "sqlalchemy.MetaData(bind=)"
+    ],
+    "envs": {
+      "sqlalchemy==2.1.8": "TypeError: MetaData.__init__() got an unexpected keyword argument 'bind'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "sqlalchemy.Table(autoload=)",
+    "library": "sqlalchemy",
+    "key": "autoload",
+    "static": [
+      "sqlalchemy.Table(autoload=)"
+    ],
+    "envs": {
+      "sqlalchemy==2.1.8": "TypeError: Additional arguments should be named <dialectname>_<argument>, got 'autoload'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "sqlalchemy.create_engine(convert_unicode=)",
+    "library": "sqlalchemy",
+    "key": "convert_unicode",
+    "static": [
+      "sqlalchemy.create_engine(convert_unicode=)"
+    ],
+    "envs": {
+      "sqlalchemy==2.1.8": "TypeError: Invalid argument(s) 'convert_unicode' sent to create_engine(), using configuration SQLiteDialect_pysqlite/SingletonThreadPool/Engine.  Please check that the keyword arguments are appropriate for this combination of components."
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.BaseSettings",
+    "library": "pydantic",
+    "key": "BaseSettings",
+    "static": [
+      "pydantic.BaseSettings"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "PydanticImportError: `BaseSettings` has been moved to the `pydantic-settings` package. See https://pydantic.dev/docs/validation/2.14/migration/#basesettings-has-moved-to-pydantic-settings for more details.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/import-error"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.error_wrappers.ErrorWrapper",
+    "library": "pydantic",
+    "key": "ErrorWrapper",
+    "static": [
+      "pydantic.error_wrappers.ErrorWrapper"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "PydanticImportError: `pydantic.error_wrappers:ErrorWrapper` has been removed in V2.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/import-error"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.stricturl",
+    "library": "pydantic",
+    "key": "stricturl",
+    "static": [
+      "pydantic.stricturl"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "PydanticImportError: `pydantic:stricturl` has been removed in V2.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/import-error"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.ConstrainedInt",
+    "library": "pydantic",
+    "key": "ConstrainedInt",
+    "static": [
+      "pydantic.ConstrainedInt"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "PydanticImportError: `pydantic:ConstrainedInt` has been removed in V2.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/import-error"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.ConstrainedFloat",
+    "library": "pydantic",
+    "key": "ConstrainedFloat",
+    "static": [
+      "pydantic.ConstrainedFloat"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "PydanticImportError: `pydantic:ConstrainedFloat` has been removed in V2.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/import-error"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.ConstrainedStr",
+    "library": "pydantic",
+    "key": "ConstrainedStr",
+    "static": [
+      "pydantic.ConstrainedStr"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "PydanticImportError: `pydantic:ConstrainedStr` has been removed in V2.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/import-error"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.ConstrainedList",
+    "library": "pydantic",
+    "key": "ConstrainedList",
+    "static": [
+      "pydantic.ConstrainedList"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "PydanticImportError: `pydantic:ConstrainedList` has been removed in V2.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/import-error"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.Field(regex=)",
+    "library": "pydantic",
+    "key": "regex",
+    "static": [
+      "pydantic.Field(regex=)"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "PydanticUserError: `regex` is removed. use `pattern` instead\n\nFor further information visit https://errors.pydantic.dev/2.14/u/removed-kwargs"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.Field(const=)",
+    "library": "pydantic",
+    "key": "const",
+    "static": [
+      "pydantic.Field(const=)"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "PydanticUserError: `const` is removed, use `Literal` instead\n\nFor further information visit https://errors.pydantic.dev/2.14/u/removed-kwargs"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.constr(regex=)",
+    "library": "pydantic",
+    "key": "regex",
+    "static": [
+      "pydantic.constr(regex=)"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "TypeError: constr() got an unexpected keyword argument 'regex'"
+    },
+    "problems": [],
+    "ok": true
+  },
+  {
+    "api": "pydantic.conlist(min_items=)",
+    "library": "pydantic",
+    "key": "min_items",
+    "static": [
+      "pydantic.conlist(min_items=)",
+      "pydantic.conlist(max_items=)"
+    ],
+    "envs": {
+      "pydantic==2.14.3": "TypeError: conlist() got an unexpected keyword argument 'min_items'"
+    },
+    "problems": [],
+    "ok": true
+  }
+]

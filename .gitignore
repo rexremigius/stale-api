@@ -4,11 +4,12 @@ __pycache__/
 .pytest_cache/
 .venv/
 .DS_Store
-# large run outputs stay out of git; pilot outputs, the no-docs baselines and the item-check table are committed
+# large run outputs stay out of git; pilot outputs, the no-docs baselines and the two check tables are committed
 results/*
 !results/pilot/
 !results/baseline/
 !results/item_checks.json
+!results/removed_api_checks.json
 # logs are progress output and can contain local paths
 results/pilot/*.log
 results/baseline/*.log
