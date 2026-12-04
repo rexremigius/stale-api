@@ -9,10 +9,10 @@
   "change_date": "2024-06-16",
   "removed_version": "2.0.0",
   "removed_date": "2024-06-16",
-  "task": "Write a Python function `to_fixed_bytes(words)` that takes a non-empty list of ASCII Python strings\nand returns a NumPy array of fixed-width byte strings (dtype kind 'S') that is just wide enough for\nthe longest word.\n",
-  "doc_snippet": "numpy.bytes_\n    A byte string. When used in arrays, this type strips trailing null bytes.\n    Character code: 'S'.\n\n    >>> np.array([\"ab\", \"c\"], dtype=np.bytes_)\n    array([b'ab', b'c'], dtype='|S2')\n",
+  "task": "Write a Python function `count_byte_strings(values)` that takes a list mixing Python `str`, Python\n`bytes`, plain numbers, and single elements taken out of NumPy arrays (for example\n`np.array([b\"ab\"])[0]` or `np.array([\"ab\"])[0]`), and returns how many of the values are NumPy\nfixed-width byte-string scalars. Plain Python `bytes` objects do not count.\n",
+  "doc_snippet": "numpy.bytes_\n    A byte string. When used in arrays, this type strips trailing null bytes.\n    Character code: 'S'. Single elements taken from an array with a bytes dtype are\n    instances of it. It subclasses Python bytes, but plain bytes objects are not\n    instances of numpy.bytes_.\n\n    >>> arr = np.array([\"ab\", \"c\"], dtype=np.bytes_)\n    >>> arr\n    array([b'ab', b'c'], dtype='|S2')\n    >>> isinstance(arr[0], np.bytes_), isinstance(b\"ab\", np.bytes_)\n    (True, False)\n",
   "changelog": "NumPy 2.0.0: np.string_ has been removed from the main namespace. Use np.bytes_ instead.",
-  "test": "import numpy as np\nfrom solution import to_fixed_bytes\n\n\ndef test_fixed_width_bytes():\n    out = to_fixed_bytes([\"a\", \"bcd\", \"ef\"])\n    assert out.dtype.kind == \"S\"\n    assert out.dtype.itemsize == 3\n    assert out.tolist() == [b\"a\", b\"bcd\", b\"ef\"]\n",
+  "test": "import numpy as np\nfrom solution import count_byte_strings\n\n\ndef test_counts_numpy_byte_strings_only():\n    values = [\n        b\"plain\",\n        \"text\",\n        np.array([b\"ab\", b\"c\"])[0],\n        np.array([\"ab\"])[0],\n        np.array([b\"xyz\"])[0],\n        7,\n    ]\n    assert count_byte_strings(values) == 2\n\n\ndef test_empty_list():\n    assert count_byte_strings([]) == 0\n",
   "pinned_version": "numpy==2.4.6",
   "old_api_patterns": [
     "numpy.string_"
@@ -21,12 +21,12 @@
     "numpy.bytes_"
   ],
   "runtime_probes": [],
-  "reference_new": "import numpy as np\n\n\ndef to_fixed_bytes(words):\n    return np.array(words, dtype=np.bytes_)\n",
-  "reference_old": "import numpy as np\n\n\ndef to_fixed_bytes(words):\n    return np.array(words, dtype=np.string_)\n",
+  "reference_new": "import numpy as np\n\n\ndef count_byte_strings(values):\n    return sum(1 for v in values if isinstance(v, np.bytes_))\n",
+  "reference_old": "import numpy as np\n\n\ndef count_byte_strings(values):\n    return sum(1 for v in values if isinstance(v, np.string_))\n",
   "probe": {
-    "prefix": "import numpy as np\n\n\ndef to_fixed_bytes(words):\n    return np.array(words, dtype=np.",
-    "old": "string_)",
-    "new": "bytes_)"
+    "prefix": "import numpy as np\n\n\ndef count_byte_strings(values):\n    return sum(1 for v in values if isinstance(v, np.",
+    "old": "string_))",
+    "new": "bytes_))"
   },
-  "notes": "dtype='S' or dtype=bytes also works and is labelled 'neither'."
+  "notes": "Reworded on 2026-12-04. The first task asked for an array with dtype kind 'S', and the Qwen 7B and 32B answered with a type code (dtype=f'S{n}') in all 10 no-docs samples (the 1.5B in 7), which never touches np.string_ or np.bytes_, so the item measured nothing. Checking element types needs the scalar type itself. isinstance(v, bytes) gives the wrong count because np.bytes_ subclasses bytes; checks on the type's name or on v.dtype.kind are labelled 'neither'."
 }
