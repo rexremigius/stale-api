@@ -11,7 +11,7 @@
   "deprecated_date": "2023-08-30",
   "removed_version": "3.0.0",
   "removed_date": "2026-01-21",
-  "task": "Write a Python function `fill_gaps(s, limit)` that takes a pandas Series with missing values and\nfills each missing value with the most recent valid value before it, filling at most `limit`\nconsecutive missing values in a row. Missing values at the start of the Series stay missing. The\ninput must not be modified.\n",
+  "task": "Write a Python function `fill_gaps(s, limit)` that takes a pandas Series with missing values and\nfills each missing value with the most recent valid value before it, filling at most `limit`\nconsecutive missing values in a row. Missing values at the start of the Series stay missing. Use\npandas' built-in filling for missing values rather than writing a Python loop. The input must not\nbe modified.\n",
   "doc_snippet": "Series.ffill(*, axis=None, inplace=False, limit=None, limit_area=None) -> Series\n    Fill NA/NaN values by propagating the last valid observation to next valid.\n\n    limit : int, default None\n        The maximum number of consecutive NaN values to forward fill. A gap with more\n        than this number of consecutive NaNs is only partially filled.\n\n    >>> ser = pd.Series([1, np.nan, 2, 3])\n    >>> ser.ffill()\n    0    1.0\n    1    1.0\n    2    2.0\n    3    3.0\n    dtype: float64\n",
   "changelog": "pandas 3.0.0: The method keyword of Series.fillna and DataFrame.fillna, deprecated since 2.1.0, has been removed. Use Series.ffill or Series.bfill instead.",
   "test": "import pandas as pd\nfrom solution import fill_gaps\n\n\ndef _values(s):\n    return [None if pd.isna(v) else v for v in s]\n\n\ndef test_fills_forward_with_limit():\n    s = pd.Series([None, 1.0, None, None, None, 5.0, None])\n    assert _values(fill_gaps(s, 2)) == [None, 1.0, 1.0, 1.0, None, 5.0, 5.0]\n\n\ndef test_input_unchanged():\n    s = pd.Series([1.0, None])\n    fill_gaps(s, 1)\n    assert pd.isna(s.iloc[1])\n",
@@ -31,5 +31,5 @@
     "old": "fillna(method=\"ffill\", limit=limit)",
     "new": "ffill(limit=limit)"
   },
-  "notes": "ffill itself is old and well known, so we expect a lower prior here than for applymap. .pad() is listed as old too because it is another removed spelling of the same fill."
+  "notes": "ffill itself is old and well known, so we expect a lower prior here than for applymap. .pad() is listed as old too because it is another removed spelling of the same fill. Reworded on 2026-12-04: the 7B wrote its own loop in all 10 no-docs samples (the 32B called fillna(method=) in all 10), so the task now asks for pandas' built-in filling."
 }

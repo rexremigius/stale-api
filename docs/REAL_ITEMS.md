@@ -171,6 +171,23 @@ The 7B now calls `read_csv` 10/10 times: 7 with `sep=`, 3 with the old `delim_wh
 the harness now records that as a removed API outside the item's target (`IMPLEMENTATION.md` §4.2).
 The 1.5B still splits the lines by hand in 9 of 10 answers.
 
+**Four more rewordings (2026-12-04).** The prior table's `elicit_rate` showed four items where the
+7B never used either API in 10 no-docs samples, so their 0.0 old-API rate meant "not measured".
+The answers show why:
+
+| item | what the models wrote instead | change |
+|---|---|---|
+| `numpy_string_alias` | a type code, `dtype=f'S{n}'` (7B and 32B 10/10, 1.5B 7/10). The task asked for "dtype kind 'S'", which led straight there | New task: count the NumPy byte-string scalars in a mixed list. That needs the scalar type itself (`np.string_` / `np.bytes_`), and `isinstance(v, bytes)` gives the wrong count |
+| `pandas_index_is_numeric` | `isinstance(label, (int, float))` over every label (7B and 32B 10/10, 1.5B 6/10) | The task asks for a dtype-based answer; a new test with an object-dtype index makes the label loop fail |
+| `pandas_fillna_method` | the 7B wrote its own loop 10/10 (the 32B used `fillna(method=)` 10/10) | "Use pandas' built-in filling for missing values rather than writing a Python loop" |
+| `pandas_groupby_axis` | the 1.5B and 7B never grouped columns with pandas (the 32B used `groupby(axis=1)` 9/10) | "Use a pandas grouping operation rather than looping over the groups yourself" |
+
+None of the new wording names either API. These four items' rows were removed from
+`results/baseline/` for all three models, because they came from the old prompts. Rerunning the
+same `generate` / `api-generate` commands with the same `--out` files only redoes these four
+items. After that, rerun `eval`, `prior` and `error-analysis` to rebuild the tables;
+`results/baseline/error_analysis/` still counts the old answers until then.
+
 ## 6. Known gaps
 
 - **Behavior changes aren't covered.** pandas 3.0's biggest changes are copy-on-write, the new
