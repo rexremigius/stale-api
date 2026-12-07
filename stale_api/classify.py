@@ -4,6 +4,9 @@ Two separate axes come first:
 
   exec_status  what happened when the code ran
                pass | wrong_result | crash | syntax_error | timeout | no_code | harness_error
+               - no_code: no code block, or code that doesn't define what the test
+                 imports (e.g. a block of import lines only); exec_note names it.
+               - harness_error: our side failed (collection error, no tests ran).
                - crash: an exception escaped the model's code (the traceback
                  has a solution.py frame, or importing solution.py failed).
                - wrong_result: the code ran without raising, but a test
@@ -44,6 +47,8 @@ from .api_match import ApiLabel, parse_pattern
 from .items import Item
 
 API_EXC = {"AttributeError", "ImportError", "ModuleNotFoundError", "NameError", "TypeError"}
+# The test's `from solution import X` failed although solution.py imported fine: the answer never defined X.
+_MISSING_NAME = re.compile(r"cannot import name '(\w+)' from 'solution'")
 
 
 def _old_symbols(item: Item) -> tuple[set[str], set[str]]:
@@ -79,7 +84,11 @@ def exec_status(run: dict | None) -> tuple[str, dict | None, str | None]:
     failed = [t for t in tests if t.get("outcome") == "failed"]
     if not tests:
         if rep.get("collect_errors"):
-            return "harness_error", None, "collection error: " + rep["collect_errors"][0]["longrepr"][-300:]
+            longrepr = rep["collect_errors"][0]["longrepr"]
+            m = _MISSING_NAME.search(longrepr)
+            if m:
+                return "no_code", None, f"code doesn't define {m.group(1)}, which the test imports"
+            return "harness_error", None, "collection error: " + longrepr[-300:]
         if not rep.get("finished"):
             return "crash", {"exc_type": "AbruptExit", "exc_msg": f"returncode={run.get('returncode')}",
                              "in_solution": True, "solution_line": None, "exc_name": None, "raised_in": "unknown"}, "abrupt"

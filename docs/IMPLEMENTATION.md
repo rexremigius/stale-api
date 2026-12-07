@@ -123,7 +123,7 @@ Current environments:
 
 ### 4.2 Labels
 
-- `exec_status`: `pass` | `wrong_result` (the code ran without raising, but a test failed) | `crash` (an exception escaped solution.py, or importing it failed) | `syntax_error` | `timeout` | `no_code` | `harness_error`
+- `exec_status`: `pass` | `wrong_result` (the code ran without raising, but a test failed) | `crash` (an exception escaped solution.py, or importing it failed) | `syntax_error` | `timeout` | `no_code` (no code block, or code that doesn't define what the test imports, e.g. an answer with import lines only; `exec_note` names the missing function) | `harness_error` (our side failed)
 - `api_label`: `new` | `old` | `hybrid` | `neither` | `no_code`. Runtime evidence can raise `new` → `hybrid` and `neither` → `old`. The pure static label is kept in `api_label_static`.
 - `old_api_outcome`: `none` | `silent_pass` | `silent_wrong` | `silent_other` | `hard_crash` | `unrun`
 - `failure_mode`, one per sample:
@@ -243,5 +243,5 @@ python -m stale_api api-generate --model qwen2.5-coder-32b-api --items items/pil
 python -m stale_api eval --items items/ --generations gens.jsonl --out eval.jsonl
 python -m stale_api prior --model qwen2.5-coder-32b-api --items items/ --evals eval.jsonl --out prior.csv
 python -m stale_api analyze --evals eval*.jsonl --prior prior*.csv --out-dir results/analysis
-python -m pytest                                    # 292 unit/integration tests (no Docker needed)
+python -m pytest                                    # 296 unit/integration tests (no Docker needed)
 ```

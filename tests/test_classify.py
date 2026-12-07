@@ -122,3 +122,24 @@ def test_syntax_timeout_and_no_code():
 def test_static_only_flag():
     out = c(OLD, run(PASS))
     assert out["failure_mode"] == "silent_old_pass" and out["static_only_old"]
+
+
+def _collect_error(longrepr):
+    r = run()
+    r["report"]["collect_errors"] = [{"nodeid": "test_solution.py", "longrepr": longrepr}]
+    return r
+
+
+def test_answer_missing_the_tested_function_is_no_code_not_harness_error():
+    code = "import pandas as pd\n"  # an imports-only answer
+    err = ("test_solution.py:1: in <module>\n    from solution import add_row\n"
+           "E   ImportError: cannot import name 'add_row' from 'solution' (/tmp/job_x/solution.py)")
+    out = classify(ITEM, label_api(code, ITEM.old_patterns, ITEM.new_patterns), _collect_error(err))
+    assert out["exec_status"] == "no_code" and out["failure_mode"] == "no_code"
+    assert "add_row" in out["exec_note"] and not out["passed"]
+
+
+def test_other_collection_errors_stay_harness_error():
+    err = "E   ModuleNotFoundError: No module named 'pytest_timeout'"
+    out = classify(ITEM, label_api(NEW, ITEM.old_patterns, ITEM.new_patterns), _collect_error(err))
+    assert out["exec_status"] == "harness_error"
