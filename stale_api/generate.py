@@ -44,8 +44,12 @@ def add_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--chunk", type=int, default=64, help="prompts per write (resume granularity)")
 
 
-def _existing(out: Path, n: int) -> set[tuple[str, str]]:
-    """Keys that already have n samples. Rows of keys with fewer are removed (rerun cleanly)."""
+def _existing(out: Path, n: int, conditions: set[str] | None = None) -> set[tuple[str, str]]:
+    """Keys that already have n samples. Rows of keys with fewer are removed (rerun cleanly).
+
+    Only keys of the conditions being generated are pruned: the same file can hold no-docs at
+    10 samples and docs conditions at 5, and a no-docs rerun must not delete the docs rows.
+    """
     if not out.exists():
         return set()
     rows = [json.loads(line) for line in out.read_text().splitlines() if line.strip()]
@@ -53,7 +57,7 @@ def _existing(out: Path, n: int) -> set[tuple[str, str]]:
     for r in rows:
         k = (r["item_id"], r["condition"])
         counts[k] = counts.get(k, 0) + 1
-    partial = {k for k, c in counts.items() if c < n}
+    partial = {k for k, c in counts.items() if c < n and (conditions is None or k[1] in conditions)}
     if partial:
         keep = [r for r in rows if (r["item_id"], r["condition"]) not in partial]
         out.write_text("".join(json.dumps(r) + "\n" for r in keep))
@@ -81,7 +85,7 @@ def main(a: argparse.Namespace) -> int:
     templates = [load_template(c) for c in a.conditions]
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    done = _existing(out, n)
+    done = _existing(out, n, {t.condition for t in templates})
 
     todo = []
     for t in templates:
