@@ -16,7 +16,6 @@ docs condition; the harness only needs `no_docs` for the prior-strength runs.
 A template that uses {{padding}} names its padding text with `padding_file:` (a path
 relative to prompts/). It is loaded once, so every runner that calls `render(item)`
 (generate, api-generate, gemini-generate) sends exactly the same padded prompt.
-See docs/PROMPTS.md for the conditions.
 """
 
 from __future__ import annotations

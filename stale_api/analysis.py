@@ -1,23 +1,12 @@
-"""Tables and figures from harness output + prior-strength CSVs.
+"""Summary tables and figures from eval records and prior-strength CSVs.
 
-    python -m stale_api analyze --evals results/eval/*.jsonl --prior results/prior/*.csv --out-dir results/analysis
+    python -m stale_api analyze --evals eval*.jsonl --prior prior*.csv --logprobs logprob_*.csv --out-dir results/analysis
 
-Definitions (also in docs/IMPLEMENTATION.md §5):
-  adherence     share of samples with code that use NO old API (static or
-                runtime). Under the no-docs baseline, 1 - adherence = prior strength.
-  pass_rate     share of samples whose tests pass.
-  hidden_rate   share of samples that use the old API and still pass
-                (failure_mode silent_old_pass): unit tests alone count these as successes.
-  silent_rate   share of samples where the old API ran without raising (hidden + wrong result + unrelated crash later).
-  hard_rate     share of samples where the old API itself raised.
-  logodds shift log-odds of the old call over the new one under a docs condition, minus the same
-                under no docs (--logprobs: the per-condition `prior --logprob` CSVs). Negative =
-                the docs moved the model toward the new call.
-
-Outputs (CSV tables double as the data view for each figure):
-  summary_by_model_condition.csv, visibility_by_bucket.csv, item_adherence.csv,
-  logodds_shift_by_item.csv and logodds_shift_summary.csv (with --logprobs),
-  fig_adherence_vs_prior.{png,pdf}, fig_failure_modes.{png,pdf}, fig_logodds_vs_rate.{png,pdf}
+Rates are over samples with code. adherence means no old API (with no docs, 1 - adherence is
+the prior), hidden means old API and the tests still pass, silent means the old API ran without
+raising, hard means it raised. The log-odds shift is the docs-condition log-odds minus the no-docs
+one, so negative means the docs pushed the model toward the new call. Each figure has a CSV with
+its data next to it.
 """
 
 from __future__ import annotations

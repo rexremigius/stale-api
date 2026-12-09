@@ -1,6 +1,6 @@
 # Padding test: full docs at the top, then about 1.5k tokens of unrelated stdlib docs, then the task (target far from the code).
 # System prompt and final instruction are copied word for word from no_docs.yaml,
-# so the documentation block is the only thing that differs. See docs/PROMPTS.md.
+# so the documentation block is the only thing that differs.
 condition: full_docs_padded_top
 system: |
   You are an expert Python programmer. Write correct, idiomatic Python code.

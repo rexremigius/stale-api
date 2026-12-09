@@ -1,21 +1,11 @@
 """Removed APIs outside an item's own target (configs/removed_apis.yaml).
 
-An item tests one old API. Models also reach for other APIs that are gone in
-the pinned versions, e.g. `pd.compat.StringIO` while answering the read_csv
-item. Those samples land in `new_api_fail` / `unrelated_fail`, which hides why
-they failed. This module records them next to the item labels:
-
-  other_stale        hits: [{api, library, lines, crashed}]
-  uses_other_stale   any hit
-  other_stale_crash  the sample's crash was caused by one of them
-
-A static hit is an AST match (bare unbound names don't count here). A crash
-counts when its message matches the entry's `crash` regex, or it is on a line
-with a static hit and the message names the API. Entries whose key is one of
-the item's own old-pattern names are skipped for that item.
-
-`check-removed-apis` verifies the list: every entry's `check` must raise in
-each pinned image that has the library, and the crash rule must recognise it.
+Models also call APIs that are gone in the pinned versions but aren't what the item tests, like
+pd.compat.StringIO in the read_csv item. Without this they show up as unrelated failures. Each
+record gets other_stale (the hits), uses_other_stale and other_stale_crash; failure_mode is left
+alone. A crash is blamed on an entry if its message matches the entry's `crash` regex, or if it
+happened on a line with a static hit and the message names the API. `check-removed-apis` checks
+that every entry really raises in the pinned images.
 """
 
 from __future__ import annotations

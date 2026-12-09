@@ -1,39 +1,15 @@
 """Prior strength: how strongly a model has memorized the old API.
 
-Two measures per (model, item):
+Behavioral (any model): the share of no-docs samples that use the old API, statically or at
+runtime, with a Wilson CI (prior_old_rate). elicit_rate and old_share cover items the model
+sidesteps by using neither API.
 
-1. Behavioral (every model, hosted ones too). In the no-docs condition, the
-   fraction of samples that use the old API, statically (AST) or at runtime
-   (crash/warning/probe). `prior_old_rate` in [0, 1], with a Wilson 95% CI.
-   This is the x-axis of the main figure.
+Log-prob (open models only): teacher-force the no-docs prompt, an opening ```python fence and
+the item's probe.prefix, then compare log p(old continuation) with log p(new continuation).
+Run under a docs condition, the same probe gives the doc-induced shift.
 
-   A sample that uses neither API (it wrote its own loop instead of calling
-   read_csv) counts as "not old" there, so an item the model sidesteps looks
-   like a weak prior. Two columns expose that:
-     elicit_rate   share of samples that used the old or the new API at all
-     old_share     old-API rate among those samples (Wilson 95% CI); compare
-                   items on this when elicit_rate is low
-   other_stale_rate is the share that used a removed API outside the item's
-   target (configs/removed_apis.yaml).
-
-2. Log-probability (open models only). Teacher-force the no-docs prompt +
-   "```python\n" + item.probe.prefix, then score the old and the new
-   continuation:
-     lp_old_sum / lp_new_sum    total log-prob of each continuation
-     lp_old_mean / lp_new_mean  per-token mean
-     logodds_sum = lp_old_sum - lp_new_sum         (> 0: prefers old)
-     logodds_first = log p(first old token) - log p(first new token),
-         taken at the first token where the two tokenizations differ: the
-         choice point, which doesn't depend on how long either call is.
-   With --condition other than no_docs the same probe measures how far the
-   docs move the model's preference (a doc-induced shift in log-odds).
-
-    # behavioral, from harness output of no-docs generations
-    python -m stale_api prior --model qwen2.5-coder-7b --items items/ \
-        --evals results/eval/qwen2.5-coder-7b.jsonl --out results/prior/qwen2.5-coder-7b.csv
-    # add log-probs (GPU or MPS)
-    python -m stale_api prior --model qwen2.5-coder-7b --items items/ \
-        --evals results/eval/qwen2.5-coder-7b.jsonl --logprob --backend vllm --out ...
+    python -m stale_api prior --model qwen2.5-coder-7b --items items/ --evals eval.jsonl --out prior.csv
+    python -m stale_api prior --model qwen2.5-coder-7b --items items/ --logprob --backend hf --device mps --out lp.csv
 """
 
 from __future__ import annotations

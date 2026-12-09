@@ -1,9 +1,4 @@
-"""Public entry points: evaluate generations against items.
-
-Hand-off contract (work split): give the harness an item and a completion;
-it returns pass/fail plus old/new/hybrid labels. On top of that it splits
-silent old-API use from hard crashes (see classify.py), and records removed
-APIs used outside the item's target (see removed_apis.py).
+"""Evaluate completions against items: pass/fail, which API was used, and how old-API use showed up.
 
     from stale_api.harness import evaluate_one
     rec = evaluate_one(item_or_path, completion_text)

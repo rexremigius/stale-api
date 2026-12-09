@@ -10,7 +10,7 @@ Writes the same JSONL records as `generate` and `api-generate` (item_id, model, 
 completion, ...), so `eval` and `prior --evals` work unchanged. Prompts come from
 `load_template(c).render(item)`, exactly as for the open models.
 
-Request settings (checked against ai.google.dev on 2026-11-30, see docs/API_RUNS.md):
+Request settings (checked against ai.google.dev on 2026-11-30):
   - the system prompt goes in `systemInstruction` (documented for Gemma 4 on the Gemini API too);
     --fold-system puts it at the top of the user turn instead, if a model refuses system instructions
   - generationConfig: temperature, topP, maxOutputTokens, seed (int32), candidateCount=1 and

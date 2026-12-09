@@ -1,6 +1,6 @@
 # Full docs at the bottom: after the task, right before the instruction to write code.
 # System prompt and final instruction are copied word for word from no_docs.yaml,
-# so the documentation block is the only thing that differs. See docs/PROMPTS.md.
+# so the documentation block is the only thing that differs.
 condition: full_docs_bottom
 system: |
   You are an expert Python programmer. Write correct, idiomatic Python code.

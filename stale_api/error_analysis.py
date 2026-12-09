@@ -30,7 +30,7 @@ real items, visibility_design for synthetic ones): old_crashes / old_runs_warned
 Hidden failures are only possible on the last two, so their rates are reported per item type rather
 than diluted by items where they can't happen.
 
-Two buckets can't be settled automatically (docs/ERROR_ANALYSIS.md):
+Two buckets can't be settled automatically:
   review_static_only_old.csv  silent_old_pass with no runtime evidence: true old use, AST false
                               positive (ndarray.astype on an item about DataFrame.astype), dead code,
                               or a try/except fallback
