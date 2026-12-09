@@ -243,5 +243,5 @@ python -m stale_api api-generate --model qwen2.5-coder-32b-api --items items/pil
 python -m stale_api eval --items items/ --generations gens.jsonl --out eval.jsonl
 python -m stale_api prior --model qwen2.5-coder-32b-api --items items/ --evals eval.jsonl --out prior.csv
 python -m stale_api analyze --evals eval*.jsonl --prior prior*.csv --out-dir results/analysis
-python -m pytest                                    # 296 unit/integration tests (no Docker needed)
+python -m pytest                                    # 301 unit/integration tests (no Docker needed)
 ```
