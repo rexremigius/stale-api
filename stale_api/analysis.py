@@ -10,9 +10,13 @@ Definitions (also in docs/IMPLEMENTATION.md §5):
                 (failure_mode silent_old_pass): unit tests alone count these as successes.
   silent_rate   share of samples where the old API ran without raising (hidden + wrong result + unrelated crash later).
   hard_rate     share of samples where the old API itself raised.
+  logodds shift log-odds of the old call over the new one under a docs condition, minus the same
+                under no docs (--logprobs: the per-condition `prior --logprob` CSVs). Negative =
+                the docs moved the model toward the new call.
 
 Outputs (CSV tables double as the data view for each figure):
   summary_by_model_condition.csv, visibility_by_bucket.csv, item_adherence.csv,
+  logodds_shift_by_item.csv and logodds_shift_summary.csv (with --logprobs),
   fig_adherence_vs_prior.{png,pdf}, fig_failure_modes.{png,pdf}, fig_logodds_vs_rate.{png,pdf}
 """
 
@@ -103,7 +107,37 @@ def _jitter(s, amount: float = 0.02):
     return np.where(dup, amount * np.cos(ang), 0.0), np.where(dup, amount * np.sin(ang), 0.0)
 
 
-def fig_adherence_vs_prior(items, out: Path, baseline: str) -> None:
+def logodds_shift(lp, baseline: str = "no_docs"):
+    """Per item and docs condition: how far the docs move the log-odds of the old call over the new one.
+
+    `lp` holds the per-condition `prior --logprob` rows (one per model, item, lp_condition).
+    Returns (per_item, summary); summary is per model, condition and item kind (real / synthetic).
+    """
+    import pandas as pd
+
+    cols = ["model", "item_id", "kind", "cutoff_bucket", "lp_condition", "logodds_sum", "logodds_first"]
+    lp = lp[cols].dropna(subset=["logodds_sum"])
+    base = lp[lp["lp_condition"] == baseline][["model", "item_id", "logodds_sum", "logodds_first"]]
+    per = lp[lp["lp_condition"] != baseline].merge(base, on=["model", "item_id"], suffixes=("", "_no_docs"))
+    per = per.rename(columns={"lp_condition": "condition"})
+    per["shift_sum"] = per["logodds_sum"] - per["logodds_sum_no_docs"]
+    per["shift_first"] = per["logodds_first"] - per["logodds_first_no_docs"]
+    per["kind"] = per["kind"].where(per["kind"] == "synthetic", "real")
+    summary = (per.groupby(["model", "condition", "kind"])
+                  .apply(lambda g: pd.Series({
+                      "n_items": len(g),
+                      "mean_logodds_no_docs": g["logodds_sum_no_docs"].mean(),
+                      "mean_logodds": g["logodds_sum"].mean(),
+                      "mean_shift": g["shift_sum"].mean(),
+                      "median_shift": g["shift_sum"].median(),
+                      "share_toward_new": (g["shift_sum"] < 0).mean(),
+                      "share_prefer_new": (g["logodds_sum"] < 0).mean(),
+                      "mean_shift_first": g["shift_first"].mean(),
+                  }), include_groups=False).reset_index())
+    return per, summary
+
+
+def fig_adherence_vs_prior(items, out: Path, baseline: str, order: list[str] | None = None) -> None:
     import matplotlib.pyplot as plt
 
     docs = items[items["condition"] != baseline]
@@ -114,7 +148,7 @@ def fig_adherence_vs_prior(items, out: Path, baseline: str) -> None:
                   .apply(lambda g: (g["adherence"] * g["n_with_code"]).sum() / max(g["n_with_code"].sum(), 1), include_groups=False)
                   .rename("adherence").reset_index())
     pooled = pooled.merge(items[["model", "item_id", "prior_old_rate"]].drop_duplicates(), on=["model", "item_id"], how="left")
-    models = list(dict.fromkeys(pooled["model"]))
+    models = [m for m in (order or []) if m in set(pooled["model"])] or list(dict.fromkeys(pooled["model"]))
     ncol = min(4, len(models))
     nrow = -(-len(models) // ncol)
     fig, axes = plt.subplots(nrow, ncol, figsize=(3.1 * ncol, 3.0 * nrow), squeeze=False, sharex=True, sharey=True)
@@ -252,11 +286,21 @@ def main(a: argparse.Namespace) -> int:
         items["prior_old_rate"] = float("nan")
     items.to_csv(out / "item_adherence.csv", index=False)
 
-    fig_adherence_vs_prior(items, out, a.baseline_condition)
+    fig_adherence_vs_prior(items, out, a.baseline_condition, order=list(dict.fromkeys(df["model"])))
     fig_failure_modes(df, out)
     fig_logodds(items, out, a.baseline_condition)
 
+    shift = None
+    if getattr(a, "logprobs", None):
+        lp = pd.concat([pd.read_csv(p) for p in a.logprobs], ignore_index=True)
+        per, shift = logodds_shift(lp, a.baseline_condition)
+        per.to_csv(out / "logodds_shift_by_item.csv", index=False)
+        shift.to_csv(out / "logodds_shift_summary.csv", index=False)
+
     with pd.option_context("display.width", 160, "display.max_columns", 20, "display.float_format", "{:.2f}".format):
         print(summary.to_string(index=False))
+        if shift is not None:
+            print("\nlog-odds shift from the docs (negative = toward the new call):")
+            print(shift.to_string(index=False))
     print(f"\nwrote tables and figures to {out}/")
     return 0
