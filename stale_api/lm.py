@@ -199,7 +199,17 @@ class HFBackend(Backend):
                 ntok = next((k for k, t in enumerate(new) if t in eos_ids), len(new))
                 row.append(Sample(text, "stop" if finished else "length", ntok))
             out.append(row)
+            del enc, gen
+            self._free_cache()
         return out
+
+    def _free_cache(self) -> None:
+        # MPS keeps freed buffers in its own cache instead of giving them back to macOS. On a Mac
+        # that memory is shared with everything else, so over a run the cache grows to fit the
+        # longest prompt so far and the process can get killed for low memory. Emptying it after
+        # each prompt keeps memory near what one prompt needs. Outputs are unchanged.
+        if self.device == "mps":
+            self.torch.mps.empty_cache()
 
     def token_logprobs(self, prompt_ids: list[list[int]]) -> list[list[float | None]]:
         torch = self.torch
@@ -212,6 +222,8 @@ class HFBackend(Backend):
             tgt = t[0, 1:]
             lp = logp.gather(1, tgt[:, None])[:, 0].tolist()
             res.append([None] + lp)
+            del t, logits, logp, tgt
+            self._free_cache()
         return res
 
     def info(self) -> dict[str, Any]:

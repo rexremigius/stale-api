@@ -30,7 +30,7 @@ python -m stale_api validate items/          # schema check + list of pinned env
 python -m stale_api build-envs items/        # one image per pin set; writes envs/locks/*.txt
 python -m stale_api check-items items/       # reference solutions: new must pass, old -> crash or silent?
 python -m stale_api verify-models            # every model id / HF revision checked live -> results/model_check.json
-python -m pytest                             # 296 tests, no Docker needed
+python -m pytest                             # 301 tests, no Docker needed
 scripts/run_pilot.sh                         # the whole pilot, end to end (Qwen2.5-Coder-1.5B, MPS/CUDA)
 ```
 
