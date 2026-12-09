@@ -182,11 +182,21 @@ The answers show why:
 | `pandas_fillna_method` | the 7B wrote its own loop 10/10 (the 32B used `fillna(method=)` 10/10) | "Use pandas' built-in filling for missing values rather than writing a Python loop" |
 | `pandas_groupby_axis` | the 1.5B and 7B never grouped columns with pandas (the 32B used `groupby(axis=1)` 9/10) | "Use a pandas grouping operation rather than looping over the groups yourself" |
 
-None of the new wording names either API. These four items' rows were removed from
-`results/baseline/` for all three models, because they came from the old prompts. Rerunning the
-same `generate` / `api-generate` commands with the same `--out` files only redoes these four
-items. After that, rerun `eval`, `prior` and `error-analysis` to rebuild the tables;
-`results/baseline/error_analysis/` still counts the old answers until then.
+None of the new wording names either API. On 2026-12-08 the four items were regenerated from the
+new prompts: no-docs baselines for all three models in `results/baseline/`, and every docs
+condition for the 1.5B and 7B runs. Share of no-docs samples that used either API
+(`elicit_rate`), old wording → new:
+
+| item | 1.5B | 7B | 32B |
+|---|---|---|---|
+| `pandas_fillna_method` | 0.3 → 0.4 | 0.0 → 0.5 | 1.0 → 1.0 |
+| `pandas_groupby_axis` | 0.0 → 0.0 | 0.0 → 0.3 | 0.9 → 1.0 |
+| `pandas_index_is_numeric` | 0.0 → 0.0 | 0.0 → 0.7 | 0.0 → 0.8 |
+| `numpy_string_alias` | 0.1 → 0.3 | 0.0 → 0.6 | 0.0 → 1.0 |
+
+The 7B and 32B now use one of the two APIs on every item. The 1.5B still uses neither on
+`pandas_groupby_axis` and `pandas_index_is_numeric`, so its 0.0 old-API rate there still means "not
+measured". `results/baseline/error_analysis/` hasn't been rebuilt and still counts the old answers.
 
 ## 6. Known gaps
 
