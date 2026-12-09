@@ -7,8 +7,8 @@ The work split gives this part three hand-offs:
 | Hand-off | Where | Status |
 |---|---|---|
 | Harness: item JSON + completion in, pass/fail + old/new/hybrid labels out | `stale_api/harness.py` (`evaluate`, `evaluate_one`), CLI `eval` / `eval-one` | Done. Run on 50 pilot generations; all 21 real items and the synthetic example pass `check-items` in Docker (§4.3). |
-| Open-model serving | `stale_api/generate.py` + `stale_api/lm.py` (HF on the Mac), `scripts/run_open_model.sh`; `stale_api/api_generate.py` (OpenRouter) for models too big for the Mac | Qwen2.5-Coder 1.5B and 7B: done on a 24 GB Mac (HF, MPS, float16). 32B: no-docs baseline done through OpenRouter on 2026-12-02 (all 41 items including the synthetic ones, 10 samples, Cloudflare, $0.04; §2.4). The vLLM backend stays for a CUDA machine but hasn't run. |
-| Prior-strength score per item per model | `stale_api/prior.py`, CLI `prior` | Done for 1.5B and 7B on all 21 items (no-docs, 10 samples, both measures). `pandas_read_csv_delim_whitespace` was regenerated on 2026-11-30 after its rewording (`REAL_ITEMS.md` §5). 32B: behavioral measure only (OpenRouter gives no log-probs), on all 41 items. |
+| Open-model serving | `stale_api/generate.py` + `stale_api/lm.py` (HF on the Mac), `scripts/run_open_model.sh`; `stale_api/api_generate.py` (OpenRouter) for models too big for the Mac | Qwen2.5-Coder 1.5B and 7B: done on a 24 GB Mac (HF, MPS, float16). 32B: through OpenRouter on Cloudflare, all 41 items including the synthetic ones: no-docs baseline on 2026-12-02 (10 samples, $0.04) and the 8 docs conditions on 2026-12-08 (5 samples, about $0.70; §2.4). The vLLM backend stays for a CUDA machine but hasn't run. |
+| Prior-strength score per item per model | `stale_api/prior.py`, CLI `prior`; `stale_api/analysis.py`, CLI `analyze` | Done for 1.5B and 7B on all 41 items (no-docs, 10 samples, both measures), with log-probs under all 9 conditions for the doc-induced shift (§5). The 4 reworded items were regenerated on 2026-12-08 (`REAL_ITEMS.md` §5). 32B: behavioral measure only (OpenRouter gives no log-probs), on all 41 items. `analyze` was run on all three models' full runs on 2026-12-09 (`results/analysis/`). |
 
 ---
 
@@ -148,7 +148,7 @@ Current environments:
 
 `failure_mode` doesn't change. An entry is skipped for an item whose own old patterns name it, so the item's target isn't counted twice. Names that working code also has (`list.append`, `np.ptp`) are matched on the crash message only. `check-removed-apis` runs every entry in every pinned image: each must raise there, and the matcher must recognise its error. All 103 passed on 2026-11-30 (`results/removed_api_checks.json`).
 
-In the baselines this explains 17 crashes: `pd.compat.StringIO` (11), `Series.iteritems` (3) and SQLAlchemy 1.x `execute` calls (3). Three of the `StringIO` samples are also `hard_crash_old`: they pass `delim_whitespace=True` on the same line, so the old keyword would have crashed too, but `StringIO` failed first.
+In the baselines (as of 2026-12-09) this explains 19 crashes. The 1.5B and 7B have 16: `pd.compat.StringIO` (11), SQLAlchemy 1.x `execute` calls (3), `DataFrame.iteritems` (1) and `pd.Int64Index` (1). The 32B has 3, all `pd.compat.StringIO`. Five of the `StringIO` samples (3 from the 7B, 2 from the 32B) are also `hard_crash_old`: they pass `delim_whitespace=True` on the same line, so the old keyword would have crashed too, but `StringIO` failed first.
 
 ### 4.3 Item-level visibility profile
 
@@ -184,17 +184,20 @@ Per (model, item), from `stale_api/prior.py`:
 
 - **Behavioral (all models):** `prior_old_rate` = share of no-docs samples with code that use the old API, statically or at runtime, with a Wilson 95% CI. This is the x-axis of the main figure, because it's the one measure every model has.
 - **Elicitation:** a sample that uses neither API counts as "not old" in `prior_old_rate`, so an item the model sidesteps looks like a weak prior. `elicit_rate` is the share of samples that used the old or the new API at all. `old_share` is the old-API rate among those, with its own Wilson CI. `other_stale_rate` is the share that used a removed API outside the item's target (§4.2).
-  - In the baselines, the 7B never used either API on 4 items in 10 samples: `pandas_fillna_method`, `pandas_groupby_axis`, `pandas_index_is_numeric` and `numpy_string_alias`. Those items' 0.0 means "not measured" and should be left out of the prior-strength figure, or reworded the way `read_csv` was.
+  - In the first baselines, the 7B never used either API on 4 items in 10 samples: `pandas_fillna_method`, `pandas_groupby_axis`, `pandas_index_is_numeric` and `numpy_string_alias`. The 32B also never did on `numpy_string_alias` and `pandas_index_is_numeric`, so the items were the likely cause. Their 0.0 meant "not measured", so all four were reworded on 2026-12-04 and regenerated on 2026-12-08 (`REAL_ITEMS.md` §5). The 7B now uses either API on each of them in 30–70% of samples and the 32B in 80–100%.
+  - Across the 21 real items, the share of no-docs samples that use either API is now 51% for the 1.5B, 81% for the 7B and 98% for the 32B (89% before the rewording).
+  - Items where a model still uses neither API, so its old-API rate there means "not measured": `pandas_groupby_axis` and `pandas_index_is_numeric` for the 1.5B, and on the synthetic side `syn_np_digitize` for all three models, `syn_pd_nlargest` for the 1.5B and 7B, and `syn_pd_cumsum_function` for the 1.5B.
   - When the 1.5B did use either API on `numpy_trapz` and `pandas_applymap`, it always picked the old one (`old_share` 1.0, from 3 samples each), which an old-API rate of 0.3 hides.
-  - The 32B used either API in 89% of samples, but it also never did on `numpy_string_alias` and `pandas_index_is_numeric`. Since the 7B missed both too, the items are the likely cause. The synthetic `syn_np_digitize` didn't elicit either API from the 32B.
-  - All four real items above were reworded on 2026-12-04 and regenerated on 2026-12-08 (`REAL_ITEMS.md` §5). The 7B now uses either API on each of them in 30–70% of samples and the 32B in 80–100%; the 1.5B still uses neither on `pandas_groupby_axis` and `pandas_index_is_numeric`. The other numbers in this section come from the run before the rewording.
-- **No-docs baselines so far** (21 real items, 10 samples each; old-API rate overall / in the `after` bucket): 1.5B 0.14 / 0.13, 7B 0.30 / 0.30, 32B 0.42 / 0.69. The 32B passes as often as the 7B (0.71) but uses the old API more. Its hidden rate is the same as the 7B's (0.14) and its hard-crash rate is higher (0.28 vs 0.16). The 32B was served at an undisclosed precision (§7), so the size trend mixes model size with serving stack.
+- **No-docs baselines** (as of 2026-12-09; 21 real items, 10 samples each; old-API rate overall / in the `after` bucket): 1.5B 0.14 / 0.11, 7B 0.32 / 0.36, 32B 0.42 / 0.70. The 32B passes a little more often than the 7B (0.70 vs 0.66) but uses the old API more. Its hidden rate is the same as the 7B's (0.14) and its hard-crash rate is higher (0.28 vs 0.18). The 32B was served at an undisclosed precision (§7), so the size trend mixes model size with serving stack.
+  - On the 20 synthetic items (10 samples each), the old name comes up far more often: 1.5B 0.61, 7B 0.79, 32B 0.79. With no docs, no model ever writes the made-up new name, and most old-name samples crash (hard-crash rate 0.45, 0.57 and 0.62).
 - **Log-prob (self-hosted models):** teacher-force `chat_template(no-docs prompt)` + "```python\n" + `probe.prefix`, then score `probe.old` and `probe.new`. We report:
   - `logodds_sum`: whole-continuation log-odds
   - `logodds_mean`: per-token
   - `logodds_first`: log-odds at the first token where the two tokenizations differ. This is the choice point and doesn't depend on call length.
 
-  Running the same probe under a docs condition gives the **doc-induced shift in log-odds**, a mechanistic-lite measure of how far the docs move the model.
+  Running the same probe under a docs condition gives the **doc-induced shift in log-odds**, a mechanistic-lite measure of how far the docs move the model. `analyze --logprobs` computes it per item and condition (`logodds_shift_by_item.csv`) and summarizes it per model, condition and item kind (`logodds_shift_summary.csv`).
+
+  First results (2026-12-09, 1.5B and 7B): on the real items every docs condition moves the log-odds toward the new call, by 3.5 to 7.6 nats on average for the 1.5B and 4.2 to 8.4 for the 7B, and for 86–100% of items. Full docs and docs with a warning move it most and the release note least. That's the opposite of the behavioral ranking for the 7B and 32B, where the release note cuts old-API use the most. The 1.5B's free-form answers barely change with docs even though its log-odds move, so the teacher-forced probe and sampled behavior can disagree. On the synthetic items the no-docs log-odds favor the old name strongly (+18 for the 1.5B, +23 for the 7B), and the docs pull them down by 12 to 22 nats but leave the old name preferred on most items.
 
 Why we keep `logodds_first`: in the pilot, `pandas_append` has `logodds_sum` = +1.25 (looks like it prefers the old call), but `logodds_first` = −0.02 (a coin flip at `df` vs `pd`). The sum was mostly the new call's extra length. The behavioral rate was 0/5.
 
@@ -242,6 +245,6 @@ scripts/run_open_model.sh qwen2.5-coder-7b        # Mac: generate -> log-probs -
 python -m stale_api api-generate --model qwen2.5-coder-32b-api --items items/pilot items/real --n 10 --out gens.jsonl --dry-run
 python -m stale_api eval --items items/ --generations gens.jsonl --out eval.jsonl
 python -m stale_api prior --model qwen2.5-coder-32b-api --items items/ --evals eval.jsonl --out prior.csv
-python -m stale_api analyze --evals eval*.jsonl --prior prior*.csv --out-dir results/analysis
-python -m pytest                                    # 301 unit/integration tests (no Docker needed)
+python -m stale_api analyze --evals eval*.jsonl --prior prior*.csv --logprobs logprob_*.csv --out-dir results/analysis
+python -m pytest                                    # 303 unit/integration tests (no Docker needed)
 ```
