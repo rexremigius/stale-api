@@ -1,24 +1,17 @@
-"""Static detection of old/new API use with Python's `ast` module.
+"""Find old/new API use in code with `ast`.
 
-Pattern language (one string per pattern):
+Patterns, one string each:
 
-  numpy.float              a module-level symbol, matched after resolving import
-                           aliases (`import numpy as np; np.float` matches,
-                           `from numpy import float` matches, `numpy.float64` does not)
-  pandas.read_csv(squeeze=)  a call to that symbol that passes the keyword `squeeze`
-  .append()                a method call on a non-module receiver (`df.append(x)`)
-  .append                  any attribute access named `append` on a non-module receiver
-  .groupby(axis=)          a method call that passes the keyword `axis`
-  .dt.weekofyear           a trailing attribute chain on any receiver
+  numpy.float                module symbol, after resolving import aliases (numpy.float64 doesn't match)
+  pandas.read_csv(squeeze=)  call to that symbol that passes the keyword squeeze
+  .append()                  method call on a receiver that isn't a module
+  .append                    any attribute named append on a receiver that isn't a module
+  .groupby(axis=)            method call that passes the keyword axis
+  .dt.weekofyear             trailing attribute chain on any receiver
 
-A bare name the code never binds (no import, assignment, parameter or
-builtin) matches the symbol pattern whose last segment it equals, so
-`select(...)` with a forgotten `from sqlalchemy import select` still counts
-as the new API.
-
-For method patterns, receivers that the code itself shows are a builtin with
-that method (`rows = []` then `rows.append(x)`) are skipped, as are receivers
-that resolve to an imported module (`sys.path.append`).
+A bare name the code never binds matches a symbol pattern with the same last segment, so
+select() with a forgotten `from sqlalchemy import select` still counts as the new API. Method
+patterns skip receivers the code shows are builtins (rows = []) or modules (sys.path).
 """
 
 from __future__ import annotations

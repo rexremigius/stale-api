@@ -1,13 +1,8 @@
-"""Open-model backends (vLLM for GPU runs, Hugging Face transformers as a fallback).
+"""Open-model backends: vLLM on a CUDA GPU, Hugging Face transformers otherwise (MPS on the Mac).
 
-Both expose the same three operations:
-
-  chat_text(messages)            chat template applied -> prompt string
-  sample(prompts, n, seeds=...)  n completions per prompt string, one seed per prompt
-  token_logprobs(prompt_ids)     log p(token_i | tokens_<i) for each prompt token
-
-Heavy imports (torch, vllm, transformers) happen inside the classes, so the
-rest of the package works on a laptop without a GPU.
+Both provide chat_text(messages), sample(prompts, n, seeds=...) and token_logprobs(prompt_ids).
+torch, vllm and transformers are imported inside the classes, so the rest of the package
+works on a machine without them.
 """
 
 from __future__ import annotations
@@ -204,10 +199,8 @@ class HFBackend(Backend):
         return out
 
     def _free_cache(self) -> None:
-        # MPS keeps freed buffers in its own cache instead of giving them back to macOS. On a Mac
-        # that memory is shared with everything else, so over a run the cache grows to fit the
-        # longest prompt so far and the process can get killed for low memory. Emptying it after
-        # each prompt keeps memory near what one prompt needs. Outputs are unchanged.
+        # MPS keeps freed buffers cached instead of returning them to macOS, so memory grows to fit
+        # the longest prompt seen and long runs get killed. Clearing after each prompt fixes that.
         if self.device == "mps":
             self.torch.mps.empty_cache()
 

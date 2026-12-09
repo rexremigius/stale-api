@@ -1,25 +1,12 @@
-"""Sample completions from a hosted model through OpenRouter's chat API.
+"""Sample completions from a hosted model through OpenRouter.
 
-    export OPENROUTER_API_KEY=...          # never written to any output
-    python -m stale_api api-generate --model qwen2.5-coder-32b-api --items items/pilot items/real \
-        --conditions no_docs --n 10 --out results/runs/qwen2.5-coder-32b-api/generations.jsonl --dry-run
+    export OPENROUTER_API_KEY=...    # never written to any output
+    python -m stale_api api-generate --model qwen2.5-coder-32b-api --items items/ --n 10 --out gens.jsonl --dry-run
 
-Writes the same JSONL records as `generate`, so `eval` and `prior --evals` work unchanged.
-The model key is an entry under `hosted_models` in configs/models.yaml. Its `openrouter`
-block holds the provider-routing preferences (which endpoints are allowed, e.g. only
-unquantized ones); a `fallback` OpenRouter entry works too.
-
-One request per sample, because most OpenRouter providers don't support n > 1. Each
-sample gets its own seed, prompt_seed(base, item, condition) + sample_idx. Providers may
-ignore it, so hosted samples aren't guaranteed to be reproducible.
-
-Every record stores the provider that actually served it and that endpoint's quantization
-(from OpenRouter's public endpoint list, fetched at start).
-
-Resume: re-running skips (item, condition, sample_idx) triples already in --out, and only
-successful samples are ever written, so a rerun fills the gaps.
---dry-run prints the first request, the endpoints the routing allows and a cost estimate,
-and sends nothing.
+Writes the same records as `generate`. Most providers don't support n > 1, so this sends one
+request per sample, each with its own seed (providers may ignore it). Every record keeps the
+provider that served it and that endpoint's quantization. Reruns skip samples already in --out.
+--dry-run sends nothing; it prints the first request, the allowed endpoints and a cost estimate.
 """
 
 from __future__ import annotations

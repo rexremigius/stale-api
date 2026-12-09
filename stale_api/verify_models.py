@@ -14,7 +14,7 @@ What is checked:
                    quantization, and whether it lists `reasoning` when request_extra sends it.
 
 The proposal feedback asked us to verify the exact hosted identifiers. A dated JSON from this command is
-that verification in a form anyone can rerun before a run starts (docs/API_RUNS.md §5). Exit status 1 if any
+that verification in a form anyone can rerun before a run starts. Exit status 1 if any
 identifier fails.
 """
 

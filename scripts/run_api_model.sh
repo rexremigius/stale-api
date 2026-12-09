@@ -19,7 +19,7 @@
 #       EXTRA       extra flags for gemini-generate, e.g. "--fold-system"
 #
 # Run `python -m stale_api gemini-generate --model <model> --preflight` once first: it checks that the
-# model takes a system instruction and whether the seed is honoured (record the answer in docs/API_RUNS.md).
+# model takes a system instruction and whether the seed is honoured.
 # A batch run can take hours; Ctrl-C is safe. Rerunning the script collects submitted jobs instead of
 # resubmitting them (job names are kept in $OUT/generations.jsonl.batches.json).
 set -euo pipefail

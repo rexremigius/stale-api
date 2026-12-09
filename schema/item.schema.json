@@ -37,7 +37,7 @@
     "old_api_patterns": {
       "type": "array",
       "items": {"type": "string"},
-      "description": "AST patterns for the old API. See docs/IMPLEMENTATION.md#api-patterns. Derived from old_api if missing."
+      "description": "AST patterns for the old API (syntax in stale_api/api_match.py). Derived from old_api if missing."
     },
     "new_api_patterns": {
       "type": "array",

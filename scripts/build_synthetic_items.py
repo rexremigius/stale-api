@@ -7,7 +7,7 @@
 Each item renames (or re-signatures) a real pandas or NumPy API inside the sandbox. A
 sitecustomize.py in support_files applies the change when the interpreter starts, using the
 shared helpers in scripts/synthetic/_synthetic_api.py (copied into every item). Edit the
-specs here, not the JSON. Design: docs/SYNTHETIC_ITEMS.md.
+specs here, not the JSON.
 """
 
 from __future__ import annotations

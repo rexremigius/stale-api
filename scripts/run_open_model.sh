@@ -1,21 +1,13 @@
 #!/usr/bin/env bash
-# One open model, end to end, on an Apple-silicon Mac (Hugging Face backend, MPS, float16):
-#   1. generate      sample completions for every (item, condition); resumes if interrupted
-#   2. log-probs     teacher-forced old-vs-new log-probs, one CSV per condition
-#   3. eval          Docker sandbox, pinned library versions per item
-#   4. prior table   no-docs old-API rate + the step-2 log-probs (no model reload)
+# One open model end to end on the Mac (HF backend, MPS, float16):
+# generate, then log-probs per condition, then eval in Docker, then the prior table.
+# Generation resumes if it's interrupted.
 #
-#   scripts/run_open_model.sh qwen2.5-coder-7b                                  # no-docs baseline
-#   CONDITIONS="no_docs full_docs_top full_docs_bottom" scripts/run_open_model.sh qwen2.5-coder-7b
+#   scripts/run_open_model.sh qwen2.5-coder-7b
+#   CONDITIONS="no_docs full_docs_top" N=5 scripts/run_open_model.sh qwen2.5-coder-7b
 #
-# Env:  CONDITIONS  prompt templates in prompts/ (default: no_docs)
-#       N           samples per prompt (default: configs/generation.yaml)
-#       ITEMS       item dirs/files (default: "items/pilot items/real")
-#       OUT         output dir (default: results/runs/<model>)
-#
-# Memory: a 7B-class model peaks near 18 GB. On a 24 GB Mac, quit Docker Desktop before
-# starting. Steps 1-2 need no Docker; the script starts Docker itself for step 3.
-# Bigger models (Qwen 32B, Gemma 31B) go through OpenRouter: python -m stale_api api-generate.
+# Env: CONDITIONS (default no_docs), N, ITEMS (default "items/pilot items/real"), OUT (default results/runs/<model>).
+# The 7B peaks near 18 GB, so on a 24 GB Mac quit Docker Desktop first; the script starts it again for eval.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MODEL=${1:?usage: scripts/run_open_model.sh <model key from configs/models.yaml open_models>}

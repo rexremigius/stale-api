@@ -1,112 +1,105 @@
 # stale-api
-Do code LLMs follow the docs you give them, or the APIs they memorized?
 
-CS6180 final project (Rex Remigius Stephen Jothi, Priyan Baskar, Varun Mandepudi). This repo holds the
-benchmark items, the sandboxed eval harness, open-model generation, prior-strength
-scoring, and the analysis plots. **Design and method details: [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md).**
+If you paste the current docs into the prompt, does a code model use them, or does it keep writing the API it memorized during training?
 
-## What the harness gives you
+This is our final project for CS6180 (Foundations of Generative AI), Team #39: Rex Remigius Stephen Jothi, Priyan Baskar and Varun Mandepudi.
 
-Give it an item (JSON) and a model completion. It runs the code in a locked-down Docker
-container with that item's exact library versions and returns:
+The repo has:
+- 41 benchmark items: 21 real breaking changes in pandas, NumPy, Pydantic and SQLAlchemy, and 20 made-up renames that no model can have seen.
+- Nine prompt conditions: no docs, full docs, a short release note, docs with a warning, and padded docs, at two placements.
+- A Docker harness that runs each answer against the exact library version where the old API is gone or deprecated, and works out which API the answer used.
+- Generation code for open models (Hugging Face) and hosted ones (OpenRouter, Gemini API).
+- The prior-strength measure and the analysis.
 
-- `passed`: did the item's tests pass
-- `api_label`: `new` / `old` / `hybrid` / `neither` (AST check plus runtime evidence)
-- `old_api_outcome`: **silent vs. hard**. `silent_pass` means the old API ran and the tests passed, so it's hidden. `silent_wrong` means it ran but the result was wrong. `hard_crash` means the old API raised. Plus `warned`, which says whether a deprecation warning fired.
-- `failure_mode`: a single label for tables (`adherent_pass`, `silent_old_pass`, `hard_crash_old`, ...)
+The method and results are written up in our final report.
+
+## Setup
+
+Python 3.10 or newer (we used 3.13 on an Apple-silicon Mac) and Docker.
+
+```bash
+pip install -r requirements.txt
+pip install -e . --no-deps
+python -m stale_api validate items/       # schema check, lists the pinned environments
+python -m stale_api build-envs items/     # builds one Docker image per pin set, locks in envs/locks/
+python -m stale_api check-items items/    # each item's reference solutions: new must pass
+python -m pytest                          # 303 tests, no Docker needed
+```
+
+## The harness
+
+Give it an item and a model's answer. It runs the code in a locked-down container and tells you whether the tests passed, which API the code used (`new`, `old`, `hybrid` or `neither`), and how old-API use showed up. That last part is the point: an old call can crash (`hard_crash`), run and give a wrong answer (`silent_wrong`), or run and pass the tests (`silent_pass`), which a pass/fail benchmark would count as correct.
 
 ```python
 from stale_api.harness import evaluate_one
 rec = evaluate_one("items/pilot/pydantic_dict.json", model_output_text)
 rec["passed"], rec["api_label"], rec["old_api_outcome"], rec["warned"]
-# (True, 'old', 'silent_pass', True)  <- tests pass, but the model used deprecated .dict()
-```
-
-## Quick start
-
-```bash
-pip install -r requirements.txt && pip install -e . --no-deps   # Python >= 3.10; Docker running
-python -m stale_api validate items/          # schema check + list of pinned environments
-python -m stale_api build-envs items/        # one image per pin set; writes envs/locks/*.txt
-python -m stale_api check-items items/       # reference solutions: new must pass, old -> crash or silent?
-python -m stale_api verify-models            # every model id / HF revision checked live -> results/model_check.json
-python -m pytest                             # 303 tests, no Docker needed
-scripts/run_pilot.sh                         # the whole pilot, end to end (Qwen2.5-Coder-1.5B, MPS/CUDA)
+# (True, 'old', 'silent_pass', True): the tests pass, but the model used the deprecated .dict()
 ```
 
 ## Running models
 
-| Model | Where | How |
-|---|---|---|
-| Qwen2.5-Coder 1.5B, 7B (and Gemma 4 E2B/E4B if we run them) | Apple-silicon Mac, 24 GB (HF, MPS, float16, pinned HF revision) | `scripts/run_open_model.sh <model>`: generate → log-probs → eval (Docker) → prior table |
-| Qwen2.5-Coder 32B | OpenRouter | `python -m stale_api api-generate --model qwen2.5-coder-32b-api ...`, then `eval` and `prior --evals` |
-| Gemma 4 31B, Gemini 3.1 Flash-Lite | Gemini API (Varun) | `scripts/run_api_model.sh <model>`: `gemini-generate` (interactive or `--batch`) → eval → prior → error analysis. Backup: `api-generate` with their OpenRouter entries. See [`docs/API_RUNS.md`](docs/API_RUNS.md) |
+- **Qwen2.5-Coder 1.5B and 7B (on the Mac):** `scripts/run_open_model.sh <model>` generates, computes log-probs, scores in Docker and writes the prior table. The 7B needs about 18 GB, so quit Docker Desktop first; the script starts it again when it gets to scoring.
+- **Qwen2.5-Coder 32B (OpenRouter):** `python -m stale_api api-generate --model qwen2.5-coder-32b-api ...`, then `eval` and `prior --evals`. It needs `OPENROUTER_API_KEY`. Run it with `--dry-run` first to see the request and a cost estimate.
+- **Gemma 4 31B and Gemini 3.1 Flash-Lite:** `scripts/run_api_model.sh <model>`.
+- **Tables and figures:** `python -m stale_api analyze --evals ... --prior ... --logprobs ...`.
 
-`api-generate` needs `OPENROUTER_API_KEY` in the environment, writes the same records as `generate`,
-resumes after interruptions, and records which provider (and quantization) served each sample.
-Run it with `--dry-run` first: it shows the request, the allowed endpoints and a cost estimate.
-Hosted models get the behavioral prior only (no log-probs). Details: `docs/IMPLEMENTATION.md` §2.4.
+Hosted models don't return log-probs, so they only get the behavioral prior.
 
-## Pipeline
+## Settings
+
+The sampling settings are in `configs/generation.yaml`:
+- temperature 0.7, top-p 0.95, up to 1,024 new tokens;
+- 10 samples per item with no docs, 5 per docs condition, so 2,050 samples per model;
+- each (item, condition) gets the seed 6180 plus the first 7 hex digits of sha256("item|condition"), so a resumed run draws the same samples.
+
+Open models are pinned to a Hugging Face commit in `configs/models.yaml`.
+
+Each scored sample gets one `failure_mode`:
+- `adherent_pass` and `alternative_pass`: no old API, and the tests pass.
+- `silent_old_pass`: the old API ran and the tests passed. This is the hidden case.
+- `silent_old_wrong` and `old_other_crash`: the old API ran without raising, but something failed.
+- `hard_crash_old`: the old API raised.
+- `new_api_fail` and `unrelated_fail`: no old API, and the tests fail.
+- `syntax_error`, `timeout`, `no_code` and `harness_error`: the answer never ran to completion.
+
+## Code layout
 
 ```
-items/*.json ──► generate (HF on the Mac, open models) ─┐
-              └► api-generate (OpenRouter, big models)  ─┴► generations.jsonl
-                                                        │
-             eval: Docker sandbox, pinned per item ◄────┘
-                                                        │
-                                                        ▼
-                             eval.jsonl ──► prior (old-API rate, log-probs) ──► prior.csv
-                                   └───────────────► analyze ◄─────────────────────┘
-                                                        │
-                                       tables + fig_adherence_vs_prior, fig_failure_modes
+stale_api/
+  harness.py, sandbox.py, sandbox_runtime/   run answers in Docker; record crashes, warnings, probe hits
+  api_match.py, classify.py, removed_apis.py which API the code used, and the outcome labels
+  generate.py, lm.py                         open models (HF on a Mac, vLLM on a GPU)
+  api_generate.py, gemini_generate.py        hosted models (OpenRouter, Gemini API)
+  prior.py                                   prior strength: no-docs old-API rate and log-odds
+  analysis.py, error_analysis.py             tables, figures, error analysis
+  items.py, prompts.py, envs.py, cli.py      item loading, prompt templates, pinned environments, CLI
+  verify_models.py                           checks every model id in configs/models.yaml
+items/        pilot/, real/<before|near|after>/, synthetic/, examples/ (harness fixtures)
+prompts/      the 9 prompt templates
+configs/      models.yaml (ids, revisions, cutoffs), generation.yaml, removed_apis.yaml
+docker/, envs/locks/   sandbox image recipe and the frozen package lists
+scripts/      run_open_model.sh, run_api_model.sh, run_pilot.sh, build_synthetic_items.py
+tests/        unit and integration tests
+results/      baseline/ and pilot/ are committed; runs/ and analysis/ are not (too big)
 ```
 
-## Repo layout
+## Libraries and versions
 
-| Path | What |
-|---|---|
-| `schema/item.schema.json` | Item schema: the 7 fields agreed on day 1 plus optional harness fields |
-| `items/pilot/` | The 3 pilot items (pandas `append`, `np.float`, Pydantic `.dict()`), now part of the real set |
-| `items/real/` | The other 18 real items, by cutoff bucket (`before/`, `near/`, `after/`). Design: [`docs/REAL_ITEMS.md`](docs/REAL_ITEMS.md) |
-| `items/synthetic/` | 20 synthetic API changes (renames the models can't have seen), built by `scripts/build_synthetic_items.py`. Design: [`docs/SYNTHETIC_ITEMS.md`](docs/SYNTHETIC_ITEMS.md) |
-| `items/examples/` | The original synthetic-item format example (harness fixture; not part of the item set) |
-| `stale_api/harness.py` | `evaluate`, `evaluate_one`, `check_items`: the hand-off API |
-| `stale_api/api_match.py` | AST old/new detection (pattern syntax in its docstring) |
-| `stale_api/classify.py` | exec status × API label → silent / hard / hidden labels |
-| `stale_api/sandbox.py`, `sandbox_runtime/` | Docker runner; in-container runner + pytest plugin (exceptions, warnings, runtime probes) |
-| `stale_api/envs.py`, `docker/`, `envs/locks/` | Pinned environments: digest-pinned base, exact pins, full lock files |
-| `stale_api/generate.py`, `stale_api/lm.py` | Open-model sampling (HF on the Mac; vLLM on a CUDA GPU), resumable |
-| `stale_api/api_generate.py` | Hosted-model sampling through OpenRouter, same output records, resumable |
-| `stale_api/gemini_generate.py` | Gemini API sampling (Gemma 4 31B, Flash-Lite): interactive or Batch API, `--preflight`, resumable |
-| `stale_api/verify_models.py` | `verify-models`: checks every identifier in `configs/models.yaml` against Hugging Face, the Gemini API and OpenRouter |
-| `stale_api/error_analysis.py` | Failure groups and causes, silent vs. hard by item type, manual-review sheets, label merge. Design: [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md) |
-| `scripts/run_open_model.sh` | One open model end to end on the Mac |
-| `scripts/run_api_model.sh` | One Gemini API model end to end (generate → eval → prior → error analysis) |
-| `scripts/build_synthetic_items.py`, `scripts/synthetic/` | Specs for the synthetic items and the shared patching shim copied into each |
-| `stale_api/prior.py` | Prior strength: no-docs old-API rate (Wilson CI) + teacher-forced log-odds |
-| `stale_api/analysis.py` | Summary tables and figures |
-| `stale_api/prompts.py`, `prompts/` | The 9 prompt conditions (no docs; full docs, changelog, docs + warning at top/bottom; padded). Design: [`docs/PROMPTS.md`](docs/PROMPTS.md) |
-| `configs/models.yaml` | **Verified** model IDs, HF revisions, cutoffs, thinking settings |
-| `configs/generation.yaml` | Shared sampling settings |
-| `results/pilot/` | Pilot outputs: generations, eval records, prior CSV, figures |
+On the host (`requirements.txt`): pyyaml 6.0.3, jsonschema 4.25.0, pandas 2.3.3, numpy 2.3.5, matplotlib 3.10.6 and pytest 8.4.2. For running the open models locally: torch 2.14.0, transformers 5.14.1 and accelerate 1.14.0. `requirements-gpu.txt` has vllm 0.33.0 for a CUDA machine; we didn't need it.
 
-## Adding items (Priyan, Varun)
+Inside the sandbox, each item's library is pinned exactly: pandas 3.0.6, numpy 2.4.6, pydantic 2.14.3 or sqlalchemy 2.1.8, plus pytest 9.2.0, on `python:3.12.16-slim` pinned by digest. The full package lists are in `envs/locks/`.
 
-Synthetic items are generated: edit the specs in `scripts/build_synthetic_items.py`, run it, then
-`check-items items/synthetic`. Don't edit `items/synthetic/*.json` by hand (a test compares them).
+## Adding items
 
+Rules for new items:
+- Pins must be exact.
+- Tests import from `solution` and never turn warnings into errors.
+- List the old and new API patterns explicitly.
+- Add a `reference_new` and a `reference_old`.
+- Add `runtime_probes` if the old API still runs without a warning.
+- Add a `probe` for the log-probs.
 
-Read §4.4 of `docs/IMPLEMENTATION.md` first. The short version: exact pins; tests import from
-`solution` and **never turn warnings into errors**; explicit `old_api_patterns` /
-`new_api_patterns`; `reference_new` + `reference_old`; `runtime_probes` if the old API
-still runs without a warning; a `probe` for log-probs. Real items also carry a `changelog`
-note and the version/date fields described in [`docs/REAL_ITEMS.md`](docs/REAL_ITEMS.md), and
-`tests/test_real_items.py` checks them. Then run
-`python -m stale_api check-items your_items/`.
+Then run `python -m stale_api check-items <your files>`.
 
-## Requirements
-
-- `requirements.txt`: host side (harness, analysis, local HF runs), exact tested versions
-- `requirements-gpu.txt`: only for a CUDA GPU machine (`vllm==0.33.0`), e.g. if the 32B moves to Northeastern's cluster
-- Sandbox library versions are pinned per item and frozen in `envs/locks/`
+Synthetic items are generated from the specs in `scripts/build_synthetic_items.py`. Don't edit `items/synthetic/*.json` by hand, because a test compares them with the specs.

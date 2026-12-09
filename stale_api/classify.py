@@ -1,41 +1,13 @@
-"""Turn a sandbox run plus an AST label into outcome labels.
+"""Turn a sandbox run plus the AST label into outcome labels.
 
-Two separate axes come first:
-
-  exec_status  what happened when the code ran
-               pass | wrong_result | crash | syntax_error | timeout | no_code | harness_error
-               - no_code: no code block, or code that doesn't define what the test
-                 imports (e.g. a block of import lines only); exec_note names it.
-               - harness_error: our side failed (collection error, no tests ran).
-               - crash: an exception escaped the model's code (the traceback
-                 has a solution.py frame, or importing solution.py failed).
-               - wrong_result: the code ran without raising, but a test
-                 assertion failed (or the test choked on the value it got back).
-
-  api_label    which API the code uses (static AST check)
-               new | old | hybrid | neither | no_code
-
-From those two (plus runtime evidence) we derive:
-
-  old_api_outcome   how old-API use showed up, if there was any
-               none          no old API, statically or at runtime
-               silent_pass   old API ran without error AND tests passed
-                             (hidden: unit tests alone call this a success)
-               silent_wrong  old API ran without error, but the result was wrong
-               silent_other  old API ran without error; an unrelated crash came later
-               hard_crash    the old API itself raised (AttributeError, ImportError, ...)
-               unrun         old API in the code but it never ran (syntax error / timeout)
-
-  failure_mode      one label per sample, used in the main tables
-               adherent_pass, alternative_pass, silent_old_pass, silent_old_wrong,
-               hard_crash_old, old_other_crash, new_api_fail, unrelated_fail,
-               syntax_error, timeout, no_code, harness_error
-
-`warned` is True when a DeprecationWarning / PendingDeprecationWarning /
-FutureWarning (or a subclass) names the old API or points at a solution.py
-line that uses it. `any_deprecation_warning` is looser: any such warning
-that points at solution.py.
-Together with silent_* it splits warned-silent from unwarned-silent failures.
+exec_status (what happened when the code ran) and api_label (which API it uses) are combined,
+together with runtime evidence, into old_api_outcome (none, silent_pass, silent_wrong,
+silent_other, hard_crash, unrun) and one failure_mode per sample for the tables. silent_pass is
+the hidden case: the old API ran and the tests passed. `warned` is set when a deprecation-type
+warning names the old API or points at a solution.py line that uses it.
+failure_mode is one of adherent_pass, alternative_pass, silent_old_pass, silent_old_wrong,
+hard_crash_old, old_other_crash, new_api_fail, unrelated_fail, syntax_error, timeout, no_code
+or harness_error.
 """
 
 from __future__ import annotations

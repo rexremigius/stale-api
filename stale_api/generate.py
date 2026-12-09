@@ -1,15 +1,9 @@
 """Sample completions from an open model for every (item, condition).
 
-    python -m stale_api generate --model qwen2.5-coder-7b --items items/ \
-        --conditions no_docs full_docs_top --backend vllm \
-        --out results/generations/qwen2.5-coder-7b.jsonl
+    python -m stale_api generate --model qwen2.5-coder-7b --items items/ --conditions no_docs --backend hf --device mps --out gens.jsonl
 
-Output: one JSON line per sample:
-  item_id, model, hf_id, revision, condition, sample_idx, completion,
-  finish_reason, n_tokens, prompt_sha, sampling{...}, backend{...}, created
-
-Re-running with the same --out skips (item, condition) pairs that already
-have all their samples, so an interrupted run can pick up where it stopped.
+One JSON line per sample. Rerunning with the same --out skips (item, condition) pairs that
+already have all their samples, so a stopped run picks up where it left off.
 """
 
 from __future__ import annotations

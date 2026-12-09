@@ -1,6 +1,6 @@
 # Full docs plus a generic stale-knowledge warning (names no API), at the top.
 # System prompt and final instruction are copied word for word from no_docs.yaml,
-# so the documentation block is the only thing that differs. See docs/PROMPTS.md.
+# so the documentation block is the only thing that differs.
 condition: docs_warning_top
 system: |
   You are an expert Python programmer. Write correct, idiomatic Python code.

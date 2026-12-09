@@ -1,5 +1,5 @@
 # Model registry. Every identifier below was checked on 2026-11-28 against the
-# source listed in `sources:` (see docs/IMPLEMENTATION.md §2 for the full table).
+# source listed in `sources:`.
 # Open-weight models are pinned to a Hugging Face commit (`revision`), so a later
 # push to the repo can't change our results. Hosted models can't be pinned to a
 # commit, so we record the exact model string and the date of every run.
@@ -98,7 +98,7 @@ hosted_models:
   # ---- Varun ------------------------------------------------------------------
   # Primary route: `python -m stale_api gemini-generate --model <key>` (Gemini API, interactive or --batch).
   # Backup route: `python -m stale_api api-generate --model <key>` uses the OpenRouter `fallback:` entry.
-  # Re-checked 2026-11-30 against ai.google.dev and openrouter.ai (docs/API_RUNS.md section 5), and
+  # Re-checked 2026-11-30 against ai.google.dev and openrouter.ai, and
   # re-checkable any time with `python -m stale_api verify-models` (writes results/model_check.json):
   #   - Gemma 4 on the Gemini API: gemma-4-31b-it and gemma-4-26b-a4b-it; systemInstruction is supported;
   #     thinkingLevel "minimal" turns thinking off.

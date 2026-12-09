@@ -1,13 +1,9 @@
 #!/usr/bin/env bash
-# 3-item pilot (plus the two harness examples), end to end, on one machine.
-# These are the same 5 items behind results/pilot/; the full item set in items/
-# runs through scripts/run_open_model.sh instead. Needs Docker running. The HF
-# backend runs Qwen2.5-Coder-1.5B on MPS (Apple silicon) or CUDA. check-items
-# writes to results/pilot/ so it doesn't overwrite the full-set table in
-# results/item_checks.json.
-# The pilot's docs condition was called full_docs_before_task; that placeholder template is now
-# prompts/full_docs_top.yaml (same layout: docs, then task, then instruction). A rerun therefore
-# writes condition "full_docs_top" where results/pilot/ says "full_docs_before_task".
+# The pilot: 3 items plus the two harness examples, end to end, Qwen2.5-Coder-1.5B on MPS or CUDA.
+# This is what produced results/pilot/. The full item set goes through run_open_model.sh.
+# Needs Docker. check-items writes to results/pilot/ so results/item_checks.json is left alone.
+# The pilot's docs condition was later renamed full_docs_top, so a rerun writes that name
+# where results/pilot/ says full_docs_before_task.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MODEL=${MODEL:-qwen2.5-coder-1.5b}
