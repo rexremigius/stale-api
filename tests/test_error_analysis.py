@@ -41,7 +41,33 @@ CASES = [
     (rec("pandas_append", "unrelated_fail", "wrong_result"), "unrelated_bug", "wrong_result"),
     (rec("pandas_append", "new_api_fail", api_label="hybrid", exc_type="KeyError", exc_msg="'q'"), "mixed_old_new", "new_api_fail"),
     (rec("pandas_append", "syntax_error", "syntax_error"), "no_runnable_code", "syntax_error"),
+    # Newer eval records carry other_stale / other_stale_crash (configs/removed_apis.yaml); they win when set.
+    (rec("pandas_read_csv_delim_whitespace", "unrelated_fail", exc_type="AttributeError",
+         exc_msg="module 'pandas.compat' has no attribute 'StringIO'",
+         other_stale=[{"api": "pandas.compat.StringIO", "library": "pandas", "lines": [4], "crashed": True}],
+         uses_other_stale=True, other_stale_crash=True),
+     "other_stale_api", "other_stale:pandas.compat.StringIO"),
+    (rec("sqlalchemy_table_names", "unrelated_fail", exc_type="AttributeError",
+         exc_msg="'Engine' object has no attribute 'execute'",
+         other_stale=[{"api": "pandas.DataFrame.iteritems", "library": "pandas", "lines": [2], "crashed": False},
+                      {"api": "Engine.execute", "library": "sqlalchemy", "lines": [5], "crashed": True}],
+         uses_other_stale=True, other_stale_crash=True),
+     "other_stale_api", "other_stale:Engine.execute"),  # the hit that crashed, not the first one
+    # The item's own old API crashing still counts as old_api_hard.
+    (rec("pandas_read_csv_delim_whitespace", "hard_crash_old", exc_type="TypeError",
+         exc_msg="read_csv() got an unexpected keyword argument 'delim_whitespace'",
+         other_stale=[{"api": "pandas.compat.StringIO", "library": "pandas", "lines": [1], "crashed": True}],
+         uses_other_stale=True, other_stale_crash=True),
+     "old_api_hard", "hard_crash_old"),
+    # Field present but False: KNOWN_STALE still catches names the YAML doesn't list.
+    (rec("pandas_append", "unrelated_fail", exc_type="AttributeError", exc_msg="'Series' object has no attribute 'tshift'",
+         other_stale=[], uses_other_stale=False, other_stale_crash=False),
+     "other_stale_api", "other_stale:tshift"),
 ]
+
+
+def test_row_stack_is_not_known_stale():
+    assert "row_stack" not in ea.KNOWN_STALE  # still works under numpy 2.4.6 (numpy_row_stack is a silent item)
 
 
 def test_categories():

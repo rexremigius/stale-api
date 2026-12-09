@@ -60,9 +60,13 @@ GROUPS = ["ok", "hidden_old_api", "old_api_silent_fail", "old_api_hard", "mixed_
 FAILURE_GROUPS = [g for g in GROUPS if g not in ("ok",)]
 
 # Removed APIs that are not any item's target but turn up in answers (pandas 2.0 / NumPy 1.24 / 2.0 removals).
+# Eval records now carry other_stale_crash (from configs/removed_apis.yaml), which classify_sample checks
+# first. These names are the fallback: for eval files written before that field existed, and for the few
+# names the YAML doesn't list (is_monotonic, iterkv, set_value, tshift, week). No row_stack: it still works
+# under the numpy 2.4.6 pin (numpy_row_stack is a silent item).
 KNOWN_STALE = {"iteritems", "iterkv", "ix", "as_matrix", "get_value", "set_value", "lookup", "mad", "tshift",
                "swapaxes", "is_monotonic", "append", "applymap", "weekofyear", "week", "is_numeric", "float_",
-               "NaN", "product", "row_stack", "string_", "trapz", "find_common_type", "unicode_", "Inf", "PINF"}
+               "NaN", "product", "string_", "trapz", "find_common_type", "unicode_", "Inf", "PINF"}
 
 # Exceptions that only a removed API raises, whatever name it is called by.
 KNOWN_STALE_EXC = {"ObjectNotExecutableError": "sqlalchemy_raw_sql_string"}  # SQLAlchemy 2.0: execute("...") needs text()
@@ -130,6 +134,10 @@ def classify_sample(r: dict, old: set[str], new: set[str], all_old: set[str]) ->
     # new_api_fail / unrelated_fail
     if r.get("exec_status") == "wrong_result":
         return "unrelated_bug", "wrong_result", ""
+    if r.get("other_stale_crash"):  # the harness matched the crash to configs/removed_apis.yaml
+        hits = r.get("other_stale") or []
+        hit = next((h for h in hits if h.get("crashed")), hits[0] if hits else {})
+        return "other_stale_api", f"other_stale:{hit.get('api', 'unknown')}", msg[:200]
     m = _IMPORT_NAME.search(msg)
     if m:
         name, mod = m.groups()
