@@ -235,6 +235,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("analyze", help="tables and figures: adherence vs prior strength, silent vs hard")
     p.add_argument("--evals", nargs="+", required=True, help="harness output JSONL (all models, all conditions)")
     p.add_argument("--prior", nargs="+", required=True, help="prior_strength CSV(s)")
+    p.add_argument("--logprobs", nargs="*", default=[],
+                   help="per-condition `prior --logprob` CSVs (logprob_<condition>.csv), for the log-odds shift tables")
     p.add_argument("--out-dir", default="results/analysis")
     p.add_argument("--baseline-condition", default="no_docs")
     p.set_defaults(func=cmd_analyze)
