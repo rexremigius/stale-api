@@ -1,0 +1,316 @@
+{
+  "checked": "2026-11-30T21:13:33Z",
+  "config": "configs/models.yaml",
+  "results": [
+    {
+      "model": "qwen2.5-coder-1.5b",
+      "service": "huggingface",
+      "id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+      "ok": true,
+      "resolved_sha": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+      "gated": false,
+      "last_modified": "2025-01-12T02:05:01.000Z"
+    },
+    {
+      "model": "qwen2.5-coder-7b",
+      "service": "huggingface",
+      "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "ok": true,
+      "resolved_sha": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "gated": false,
+      "last_modified": "2025-01-12T02:03:41.000Z"
+    },
+    {
+      "model": "qwen2.5-coder-32b",
+      "service": "huggingface",
+      "id": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "revision": "381fc969f78efac66bc87ff7ddeadb7e73c218a7",
+      "ok": true,
+      "resolved_sha": "381fc969f78efac66bc87ff7ddeadb7e73c218a7",
+      "gated": false,
+      "last_modified": "2025-01-12T02:02:22.000Z"
+    },
+    {
+      "model": "gemma-4-e2b",
+      "service": "huggingface",
+      "id": "google/gemma-4-E2B-it",
+      "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+      "ok": true,
+      "resolved_sha": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+      "gated": false,
+      "last_modified": "2026-11-03T16:10:29.000Z"
+    },
+    {
+      "model": "gemma-4-e4b",
+      "service": "huggingface",
+      "id": "google/gemma-4-E4B-it",
+      "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+      "ok": true,
+      "resolved_sha": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+      "gated": false,
+      "last_modified": "2026-11-03T16:13:15.000Z"
+    },
+    {
+      "model": "gemma-4-12b",
+      "service": "huggingface",
+      "id": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "ok": true,
+      "resolved_sha": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "gated": false,
+      "last_modified": "2026-10-30T15:47:58.000Z"
+    },
+    {
+      "model": "gemma-4-31b",
+      "service": "huggingface",
+      "id": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "ok": true,
+      "resolved_sha": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "gated": false,
+      "last_modified": "2026-07-20T16:42:18.000Z"
+    },
+    {
+      "model": "qwen2.5-coder-32b-api",
+      "route": "primary",
+      "service": "openrouter",
+      "id": "qwen/qwen-2.5-coder-32b-instruct",
+      "routing": {
+        "require_parameters": true
+      },
+      "ok": true,
+      "endpoints": [
+        {
+          "provider": "Cloudflare",
+          "quantization": "unknown",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": false
+        }
+      ]
+    },
+    {
+      "model": "gemma-4-31b-api",
+      "route": "primary",
+      "service": "gemini-api",
+      "id": "gemma-4-31b-it",
+      "ok": true,
+      "name": "models/gemma-4-31b-it",
+      "version": "001",
+      "display_name": "Gemma 4 31B IT",
+      "input_token_limit": 262144,
+      "output_token_limit": 32768,
+      "thinking": true,
+      "methods": [
+        "countTokens",
+        "generateContent"
+      ]
+    },
+    {
+      "model": "gemma-4-31b-api",
+      "route": "fallback",
+      "service": "openrouter",
+      "id": "google/gemma-4-31b-it",
+      "routing": {},
+      "ok": true,
+      "endpoints": [
+        {
+          "provider": "KT",
+          "quantization": "unknown",
+          "allowed": true,
+          "has_seed": false,
+          "has_reasoning": true
+        },
+        {
+          "provider": "CoreWeave",
+          "quantization": "fp4",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Venice",
+          "quantization": "fp4",
+          "allowed": true,
+          "has_seed": false,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Chutes",
+          "quantization": "fp4",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "NextBit",
+          "quantization": "fp4",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "DeepInfra",
+          "quantization": "fp4",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Crusoe",
+          "quantization": "unknown",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Friendli",
+          "quantization": "unknown",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Parasail",
+          "quantization": "fp8",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "DeepInfra",
+          "quantization": "fp8",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "PrimeIntellect",
+          "quantization": "fp8",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "DeepInfra",
+          "quantization": "fp8",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "DeepInfra",
+          "quantization": "fp8",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Modal",
+          "quantization": "unknown",
+          "allowed": true,
+          "has_seed": false,
+          "has_reasoning": true
+        },
+        {
+          "provider": "SambaNova",
+          "quantization": "unknown",
+          "allowed": true,
+          "has_seed": false,
+          "has_reasoning": true
+        },
+        {
+          "provider": "ModelRun",
+          "quantization": "fp4",
+          "allowed": true,
+          "has_seed": false,
+          "has_reasoning": true
+        },
+        {
+          "provider": "SiliconFlow",
+          "quantization": "fp8",
+          "allowed": true,
+          "has_seed": false,
+          "has_reasoning": true
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.1-flash-lite",
+      "route": "primary",
+      "service": "gemini-api",
+      "id": "gemini-3.1-flash-lite",
+      "ok": true,
+      "name": "models/gemini-3.1-flash-lite",
+      "version": "3.1-flash-lite-05-2026",
+      "display_name": "Gemini 3.1 Flash Lite",
+      "input_token_limit": 1048576,
+      "output_token_limit": 65536,
+      "thinking": true,
+      "methods": [
+        "batchGenerateContent",
+        "countTokens",
+        "createCachedContent",
+        "generateContent"
+      ]
+    },
+    {
+      "model": "gemini-3.1-flash-lite",
+      "route": "fallback",
+      "service": "openrouter",
+      "id": "google/gemini-3.1-flash-lite",
+      "routing": {
+        "only": [
+          "Google AI Studio"
+        ]
+      },
+      "ok": true,
+      "endpoints": [
+        {
+          "provider": "Google",
+          "quantization": "unknown",
+          "allowed": false,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Google AI Studio",
+          "quantization": "unknown",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Google AI Studio",
+          "quantization": "unknown",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Google",
+          "quantization": "unknown",
+          "allowed": false,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Google",
+          "quantization": "unknown",
+          "allowed": false,
+          "has_seed": true,
+          "has_reasoning": true
+        },
+        {
+          "provider": "Google AI Studio",
+          "quantization": "unknown",
+          "allowed": true,
+          "has_seed": true,
+          "has_reasoning": true
+        }
+      ]
+    }
+  ]
+}
