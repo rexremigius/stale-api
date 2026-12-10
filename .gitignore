@@ -15,6 +15,10 @@ results/*
 !results/runs/
 results/runs/*
 !results/runs/gemma-4-31b-api/
+!results/runs/qwen2.5-coder-1.5b/
+!results/runs/qwen2.5-coder-7b/
+!results/runs/qwen2.5-coder-32b-api/
 # logs are progress output and can contain local paths
 results/pilot/*.log
 results/baseline/*.log
+results/runs/*/*.log

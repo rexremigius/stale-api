@@ -6,6 +6,7 @@ jsonschema==4.25.0
 pandas==2.3.3
 numpy==2.3.5
 matplotlib==3.10.6
+scipy==1.16.3   # scripts/report_numbers.py (Spearman correlations)
 pytest==8.4.2
 
 # Local open-model runs with the HF backend (pilot on Apple-silicon MPS / any CUDA GPU):
