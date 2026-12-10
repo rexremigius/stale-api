@@ -1,0 +1,10 @@
+model,condition,n,n_not_ok,ok,hidden_old_api,old_api_silent_fail,old_api_hard,mixed_old_new,new_api_attempt,other_stale_api,unrelated_bug,no_runnable_code,hidden_old_api_share_of_not_ok,old_api_silent_fail_share_of_not_ok,old_api_hard_share_of_not_ok,mixed_old_new_share_of_not_ok,new_api_attempt_share_of_not_ok,other_stale_api_share_of_not_ok,unrelated_bug_share_of_not_ok,no_runnable_code_share_of_not_ok
+gemma-4-31b-api,changelog_bottom,205,15,190,12,0,0,2,0,0,1,0,0.8,0.0,0.0,0.133,0.0,0.0,0.067,0.0
+gemma-4-31b-api,changelog_top,205,11,194,0,0,0,5,0,0,5,1,0.0,0.0,0.0,0.455,0.0,0.0,0.455,0.091
+gemma-4-31b-api,docs_warning_bottom,205,0,205,0,0,0,0,0,0,0,0,,,,,,,,
+gemma-4-31b-api,docs_warning_top,205,5,200,0,0,0,0,0,0,5,0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0
+gemma-4-31b-api,full_docs_bottom,205,2,203,0,0,0,0,0,0,2,0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0
+gemma-4-31b-api,full_docs_padded_bottom,205,1,204,0,0,0,0,0,0,1,0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0
+gemma-4-31b-api,full_docs_padded_top,205,1,204,0,0,0,0,0,0,1,0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0
+gemma-4-31b-api,full_docs_top,205,2,203,0,0,0,0,0,0,2,0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0
+gemma-4-31b-api,no_docs,410,216,194,40,0,175,0,0,0,1,0,0.185,0.0,0.81,0.0,0.0,0.0,0.005,0.0

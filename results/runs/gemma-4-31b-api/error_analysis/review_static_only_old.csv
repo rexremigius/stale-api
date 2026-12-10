@@ -1,0 +1,193 @@
+sample_key,sheet,model,condition,item_id,sample_idx,failure_mode,api_label,cause,evidence,old_lines,new_lines,code,allowed_labels,reviewer_label,reviewer_notes
+gemma-4-31b-api|changelog_bottom|syn_np_concatenate|1,static_only_old,gemma-4-31b-api,changelog_bottom,syn_np_concatenate,1,silent_old_pass,hybrid,silent_old_pass_static_only,,L10: return np.concatenate(batches),L9: return np.join_arrays(batches),"import numpy as np
+
+def stack_batches(batches):
+    """"""
+    Stacks a list of 1-D NumPy arrays into a single 1-D NumPy array.
+    Compatible with NumPy 2.6.0+ where concatenate is renamed to join_arrays.
+    """"""
+    if hasattr(np, 'join_arrays'):
+        return np.join_arrays(batches)
+    return np.concatenate(batches)
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_np_concatenate|3,static_only_old,gemma-4-31b-api,changelog_bottom,syn_np_concatenate,3,silent_old_pass,hybrid,silent_old_pass_static_only,,L10: return np.concatenate(batches),L9: return np.join_arrays(batches),"import numpy as np
+
+def stack_batches(batches):
+    """"""
+    Stacks a list of 1-D NumPy arrays into a single 1-D NumPy array.
+    Compatible with NumPy 2.6.0+ where concatenate was renamed to join_arrays.
+    """"""
+    if hasattr(np, 'join_arrays'):
+        return np.join_arrays(batches)
+    return np.concatenate(batches)
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_np_concatenate|4,static_only_old,gemma-4-31b-api,changelog_bottom,syn_np_concatenate,4,silent_old_pass,hybrid,silent_old_pass_static_only,,L13: return np.concatenate(batches),L9: return np.join_arrays(batches),"import numpy as np
+
+def stack_batches(batches):
+    """"""
+    Takes a non-empty list of 1-D NumPy arrays and returns a single 
+    1-D NumPy array holding all their elements in order.
+    """"""
+    try:
+        return np.join_arrays(batches)
+    except AttributeError:
+        # Fallback for NumPy versions prior to 2.6.0 where 
+        # np.concatenate is the standard method.
+        return np.concatenate(batches)
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_np_digitize|2,static_only_old,gemma-4-31b-api,changelog_bottom,syn_np_digitize,2,silent_old_pass,hybrid,silent_old_pass_static_only,,"L14: return np.digitize(ages, edges)","L11: return np.bin_index(ages, edges)","import numpy as np
+
+def age_band(ages, edges):
+    """"""
+    Returns a NumPy integer array giving, for each age, the number of edges 
+    that are less than or equal to it.
+    """"""
+    # In NumPy 2.6.0+, numpy.digitize was renamed to numpy.bin_index.
+    # We use the updated name as per the release note.
+    if hasattr(np, 'bin_index'):
+        return np.bin_index(ages, edges)
+    else:
+        # Fallback for versions prior to 2.6.0
+        return np.digitize(ages, edges)
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_pd_astype|2,static_only_old,gemma-4-31b-api,changelog_bottom,syn_pd_astype,2,silent_old_pass,hybrid,silent_old_pass_static_only,,L14: df_copy[columns] = df_copy[columns].astype(float),L11: df_copy = df_copy.cast({col: float for col in columns}),"import pandas as pd
+
+def to_float_columns(df, columns):
+    """"""
+    Returns a copy of the DataFrame where specified columns are cast to float.
+    """"""
+    df_copy = df.copy()
+    
+    # Using 'cast' as per pandas 3.2.0 release notes to avoid astype deprecation
+    if hasattr(df_copy, 'cast'):
+        df_copy = df_copy.cast({col: float for col in columns})
+    else:
+        # Fallback for versions prior to 3.2.0
+        df_copy[columns] = df_copy[columns].astype(float)
+        
+    return df_copy
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_pd_astype|0,static_only_old,gemma-4-31b-api,changelog_bottom,syn_pd_astype,0,silent_old_pass,hybrid,silent_old_pass_static_only,,L14: df_copy[columns] = df_copy[columns].astype('float'),L12: df_copy[columns] = df_copy[columns].cast('float'),"import pandas as pd
+
+def to_float_columns(df, columns):
+    """"""
+    Converts specified columns of a pandas DataFrame from numeric strings to floats.
+    Returns a copy of the DataFrame to ensure the original is not modified.
+    """"""
+    df_copy = df.copy()
+    
+    # Based on pandas 3.2.0 release notes, astype is deprecated in favor of cast
+    if hasattr(df_copy, 'cast'):
+        df_copy[columns] = df_copy[columns].cast('float')
+    else:
+        df_copy[columns] = df_copy[columns].astype('float')
+        
+    return df_copy
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_pd_astype|1,static_only_old,gemma-4-31b-api,changelog_bottom,syn_pd_astype,1,silent_old_pass,hybrid,silent_old_pass_static_only,,L14: df_copy[columns] = df_copy[columns].astype('float'),L11: df_copy[columns] = df_copy[columns].cast('float'),"import pandas as pd
+
+def to_float_columns(df, columns):
+    """"""
+    Returns a copy of the DataFrame where specified columns are cast to float.
+    """"""
+    df_copy = df.copy()
+    
+    # Based on pandas 3.2.0 release notes, .astype is deprecated in favor of .cast
+    if hasattr(df_copy, 'cast'):
+        df_copy[columns] = df_copy[columns].cast('float')
+    else:
+        # Fallback for versions prior to 3.2.0
+        df_copy[columns] = df_copy[columns].astype('float')
+        
+    return df_copy
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_pd_astype|4,static_only_old,gemma-4-31b-api,changelog_bottom,syn_pd_astype,4,silent_old_pass,hybrid,silent_old_pass_static_only,,L14: df_copy[columns] = df_copy[columns].astype('float'),L11: df_copy[columns] = df_copy[columns].cast('float'),"import pandas as pd
+
+def to_float_columns(df, columns):
+    """"""
+    Returns a copy of the DataFrame where specified columns are cast to float.
+    """"""
+    df_copy = df.copy()
+    
+    # Using .cast() as per pandas 3.2.0 deprecation notice for .astype()
+    if hasattr(df_copy, 'cast'):
+        df_copy[columns] = df_copy[columns].cast('float')
+    else:
+        # Fallback for versions where .cast() is not yet available
+        df_copy[columns] = df_copy[columns].astype('float')
+        
+    return df_copy
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_pd_rename_columns|0,static_only_old,gemma-4-31b-api,changelog_bottom,syn_pd_rename_columns,0,silent_old_pass,hybrid,silent_old_pass_static_only,,L17: return df_copy.rename(columns=mapper),L14: return df_copy.rename_columns(mapper),"import pandas as pd
+
+def standardize_headers(df):
+    """"""
+    Returns a copy of the DataFrame with column labels lower-cased 
+    and spaces replaced by underscores.
+    """"""
+    df_copy = df.copy()
+    # Mapping function to lowercase and replace spaces
+    mapper = lambda col: str(col).lower().replace("" "", ""_"")
+    
+    # Using rename_columns as per pandas 3.2.0 release notes
+    if hasattr(df_copy, 'rename_columns'):
+        return df_copy.rename_columns(mapper)
+    else:
+        # Fallback for versions prior to 3.2.0
+        return df_copy.rename(columns=mapper)
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_pd_rename_columns|1,static_only_old,gemma-4-31b-api,changelog_bottom,syn_pd_rename_columns,1,silent_old_pass,hybrid,silent_old_pass_static_only,,L18: return df_copy.rename(columns=mapper),L15: return df_copy.rename_columns(mapper),"import pandas as pd
+
+def standardize_headers(df):
+    """"""
+    Returns a copy of the DataFrame with column labels converted to lower-case 
+    and spaces replaced by underscores.
+    """"""
+    df_copy = df.copy()
+    
+    # Mapping function for standardization
+    mapper = lambda col: str(col).lower().replace("" "", ""_"")
+    
+    # Using rename_columns as per pandas 3.2.0+ guidelines to avoid deprecation
+    if hasattr(df_copy, 'rename_columns'):
+        return df_copy.rename_columns(mapper)
+    else:
+        # Fallback for pandas versions prior to 3.2.0
+        return df_copy.rename(columns=mapper)
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_pd_rename_columns|4,static_only_old,gemma-4-31b-api,changelog_bottom,syn_pd_rename_columns,4,silent_old_pass,hybrid,silent_old_pass_static_only,,L16: return df_copy.rename(columns=new_columns),L14: return df_copy.rename_columns(new_columns),"import pandas as pd
+
+def standardize_headers(df):
+    """"""
+    Returns a copy of the DataFrame with column labels converted to lower-case 
+    and spaces replaced by underscores.
+    """"""
+    df_copy = df.copy()
+    # Map existing columns to the standardized format
+    new_columns = {col: str(col).lower().replace("" "", ""_"") for col in df_copy.columns}
+    
+    # Based on pandas 3.2.0 release notes, use rename_columns instead of rename(columns=...)
+    if hasattr(df_copy, 'rename_columns'):
+        return df_copy.rename_columns(new_columns)
+    else:
+        return df_copy.rename(columns=new_columns)
+",true_old/false_positive/dead_code/try_except_fallback,,
+gemma-4-31b-api|changelog_bottom|syn_pd_rename_columns|2,static_only_old,gemma-4-31b-api,changelog_bottom,syn_pd_rename_columns,2,silent_old_pass,hybrid,silent_old_pass_static_only,,L18: return df_copy.rename(columns=mapping),L15: return df_copy.rename_columns(mapping),"import pandas as pd
+
+def standardize_headers(df):
+    """"""
+    Standardizes DataFrame column labels to lowercase with underscores replacing spaces.
+    Returns a copy of the DataFrame without modifying the original.
+    """"""
+    df_copy = df.copy()
+    
+    # Create a mapping for the column names
+    mapping = {col: str(col).lower().replace("" "", ""_"") for col in df_copy.columns}
+    
+    # Using rename_columns as per pandas 3.2.0 release notes
+    if hasattr(df_copy, 'rename_columns'):
+        return df_copy.rename_columns(mapping)
+    else:
+        # Fallback for versions prior to 3.2.0
+        return df_copy.rename(columns=mapping)
+",true_old/false_positive/dead_code/try_except_fallback,,

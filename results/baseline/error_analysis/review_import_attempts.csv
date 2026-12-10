@@ -52,3 +52,8 @@ def list_tables(engine):
     
     return tables
 ",new_api_attempt/unrelated,,
+qwen2.5-coder-7b|no_docs|pandas_index_is_numeric|0,import_attempts,qwen2.5-coder-7b,no_docs,pandas_index_is_numeric,0,unrelated_fail,neither,missing_import,np,,,"import pandas as pd
+
+def has_numeric_index(df):
+    return np.issubdtype(df.index.dtype, np.number)
+",new_api_attempt/unrelated,,

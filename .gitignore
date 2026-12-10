@@ -4,12 +4,17 @@ __pycache__/
 .pytest_cache/
 .venv/
 .DS_Store
-# large run outputs stay out of git; pilot outputs, the no-docs baselines and the two check tables are committed
+# large run outputs stay out of git; pilot outputs, the no-docs baselines, the Gemma 4 31B run and the check tables are committed
 results/*
 !results/pilot/
 !results/baseline/
 !results/item_checks.json
 !results/removed_api_checks.json
+!results/item_checks_synthetic.json
+!results/model_check.json
+!results/runs/
+results/runs/*
+!results/runs/gemma-4-31b-api/
 # logs are progress output and can contain local paths
 results/pilot/*.log
 results/baseline/*.log
