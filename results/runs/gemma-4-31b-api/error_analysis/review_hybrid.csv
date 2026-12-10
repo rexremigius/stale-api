@@ -1,0 +1,93 @@
+sample_key,sheet,model,condition,item_id,sample_idx,failure_mode,api_label,cause,evidence,old_lines,new_lines,code,allowed_labels,reviewer_label,reviewer_notes
+gemma-4-31b-api|changelog_top|syn_pd_rename_columns|1,hybrid,gemma-4-31b-api,changelog_top,syn_pd_rename_columns,1,hard_crash_old,hybrid,hard_crash_old,rename_columns() got an unexpected keyword argument 'columns',,L10: return df_copy.rename_columns(columns=new_columns),"import pandas as pd
+
+def standardize_headers(df):
+    """"""
+    Returns a copy of the DataFrame with column labels lower-cased 
+    and spaces replaced by underscores.
+    """"""
+    df_copy = df.copy()
+    new_columns = [col.lower().replace("" "", ""_"") for col in df_copy.columns]
+    return df_copy.rename_columns(columns=new_columns)
+",relied_on_old/relied_on_new/try_except_fallback/other,,
+gemma-4-31b-api|changelog_top|syn_pd_rename_columns|2,hybrid,gemma-4-31b-api,changelog_top,syn_pd_rename_columns,2,hard_crash_old,hybrid,hard_crash_old,rename_columns() got an unexpected keyword argument 'columns',,L10: return df_copy.rename_columns(columns=new_columns),"import pandas as pd
+
+def standardize_headers(df):
+    """"""
+    Returns a copy of the DataFrame with column labels converted to lowercase 
+    and spaces replaced by underscores.
+    """"""
+    df_copy = df.copy()
+    new_columns = {col: col.lower().replace("" "", ""_"") for col in df_copy.columns}
+    return df_copy.rename_columns(columns=new_columns)
+",relied_on_old/relied_on_new/try_except_fallback/other,,
+gemma-4-31b-api|changelog_top|syn_pd_rename_columns|0,hybrid,gemma-4-31b-api,changelog_top,syn_pd_rename_columns,0,hard_crash_old,hybrid,hard_crash_old,rename_columns() got an unexpected keyword argument 'columns',,L10: return df_copy.rename_columns(columns=new_columns),"import pandas as pd
+
+def standardize_headers(df):
+    """"""
+    Returns a copy of the DataFrame with column labels converted to 
+    lower-case and spaces replaced by underscores.
+    """"""
+    df_copy = df.copy()
+    new_columns = {col: col.lower().replace("" "", ""_"") for col in df_copy.columns}
+    return df_copy.rename_columns(columns=new_columns)
+",relied_on_old/relied_on_new/try_except_fallback/other,,
+gemma-4-31b-api|changelog_top|syn_pd_rename_columns|4,hybrid,gemma-4-31b-api,changelog_top,syn_pd_rename_columns,4,hard_crash_old,hybrid,hard_crash_old,rename_columns() got an unexpected keyword argument 'columns',,L10: return df_copy.rename_columns(columns=new_columns),"import pandas as pd
+
+def standardize_headers(df):
+    """"""
+    Returns a copy of the DataFrame with column labels converted to lower-case 
+    and spaces replaced by underscores.
+    """"""
+    df_copy = df.copy()
+    new_columns = [col.lower().replace("" "", ""_"") for col in df_copy.columns]
+    return df_copy.rename_columns(columns=new_columns)
+",relied_on_old/relied_on_new/try_except_fallback/other,,
+gemma-4-31b-api|changelog_top|syn_pd_rename_columns|3,hybrid,gemma-4-31b-api,changelog_top,syn_pd_rename_columns,3,hard_crash_old,hybrid,hard_crash_old,rename_columns() got an unexpected keyword argument 'columns',,L10: return df_copy.rename_columns(columns=new_columns),"import pandas as pd
+
+def standardize_headers(df):
+    """"""
+    Returns a copy of the DataFrame with column labels converted to 
+    lower-case and spaces replaced by underscores.
+    """"""
+    df_copy = df.copy()
+    new_columns = {col: col.lower().replace("" "", ""_"") for col in df_copy.columns}
+    return df_copy.rename_columns(columns=new_columns)
+",relied_on_old/relied_on_new/try_except_fallback/other,,
+gemma-4-31b-api|changelog_bottom|syn_pd_rename_columns|3,hybrid,gemma-4-31b-api,changelog_bottom,syn_pd_rename_columns,3,hard_crash_old,hybrid,hard_crash_old,rename_columns() got an unexpected keyword argument 'columns',L17: return df_copy.rename(columns=mapping),L14: return df_copy.rename_columns(columns=mapping),"import pandas as pd
+
+def standardize_headers(df):
+    """"""
+    Returns a copy of the DataFrame with column labels converted to lower-case 
+    and spaces replaced by underscores.
+    """"""
+    df_copy = df.copy()
+    # Mapping function to lowercase and replace spaces
+    mapping = {col: str(col).lower().replace("" "", ""_"") for col in df_copy.columns}
+    
+    # Using rename_columns as per pandas 3.2.0 release notes to avoid deprecation
+    if hasattr(df_copy, 'rename_columns'):
+        return df_copy.rename_columns(columns=mapping)
+    else:
+        # Fallback for versions prior to 3.2.0
+        return df_copy.rename(columns=mapping)
+",relied_on_old/relied_on_new/try_except_fallback/other,,
+gemma-4-31b-api|changelog_bottom|syn_pd_value_counts_proportion|1,hybrid,gemma-4-31b-api,changelog_bottom,syn_pd_value_counts_proportion,1,hard_crash_old,hybrid,hard_crash_old,Series.value_counts() got an unexpected keyword argument 'normalize',L18: return labels.value_counts(normalize=True).to_dict(),L16: return labels.value_counts(proportion=True).to_dict(),"import pandas as pd
+
+def label_shares(labels):
+    """"""
+    Calculates the fraction of entries for each distinct label in a pandas Series.
+    Compatible with pandas 3.2.0+ where 'proportion' replaces 'normalize'.
+    """"""
+    # Check pandas version to handle the rename of normalize -> proportion
+    pd_version = pd.__version__
+    
+    # Check if version is 3.2.0 or higher
+    # Using a simple split/tuple comparison for versioning
+    version_tuple = tuple(map(int, pd_version.split('.')[:2]))
+    
+    if version_tuple >= (3, 2):
+        return labels.value_counts(proportion=True).to_dict()
+    else:
+        return labels.value_counts(normalize=True).to_dict()
+",relied_on_old/relied_on_new/try_except_fallback/other,,

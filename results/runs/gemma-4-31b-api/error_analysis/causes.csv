@@ -1,0 +1,15 @@
+model,condition,group,cause,count
+gemma-4-31b-api,changelog_bottom,hidden_old_api,silent_old_pass_static_only,12
+gemma-4-31b-api,changelog_bottom,mixed_old_new,hard_crash_old,2
+gemma-4-31b-api,changelog_bottom,unrelated_bug,placeholder_module,1
+gemma-4-31b-api,changelog_top,mixed_old_new,hard_crash_old,5
+gemma-4-31b-api,changelog_top,unrelated_bug,placeholder_module,5
+gemma-4-31b-api,changelog_top,no_runnable_code,syntax_error,1
+gemma-4-31b-api,docs_warning_top,unrelated_bug,wrong_result,5
+gemma-4-31b-api,full_docs_bottom,unrelated_bug,wrong_result,2
+gemma-4-31b-api,full_docs_padded_bottom,unrelated_bug,wrong_result,1
+gemma-4-31b-api,full_docs_padded_top,unrelated_bug,wrong_result,1
+gemma-4-31b-api,full_docs_top,unrelated_bug,wrong_result,2
+gemma-4-31b-api,no_docs,old_api_hard,hard_crash_old,175
+gemma-4-31b-api,no_docs,hidden_old_api,silent_old_pass,40
+gemma-4-31b-api,no_docs,unrelated_bug,wrong_result,1

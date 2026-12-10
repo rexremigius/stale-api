@@ -1,0 +1,84 @@
+sample_key,sheet,model,condition,item_id,sample_idx,failure_mode,api_label,cause,evidence,old_lines,new_lines,code,allowed_labels,reviewer_label,reviewer_notes
+gemma-4-31b-api|changelog_top|syn_pd_to_datetime_moved|2,import_attempts,gemma-4-31b-api,changelog_top,syn_pd_to_datetime_moved,2,unrelated_fail,neither,placeholder_module,pandas.dates.parse,,,"import pandas as pd
+from pandas.dates.parse import to_datetime
+
+def span_in_days(dates):
+    """"""
+    Calculates the number of days between the earliest and latest dates in a Series.
+    """"""
+    converted_dates = to_datetime(dates)
+    delta = converted_dates.max() - converted_dates.min()
+    return int(delta.days)
+",new_api_attempt/unrelated,,
+gemma-4-31b-api|changelog_top|syn_pd_to_datetime_moved|1,import_attempts,gemma-4-31b-api,changelog_top,syn_pd_to_datetime_moved,1,unrelated_fail,neither,placeholder_module,pandas.dates.parse,,,"import pandas as pd
+from pandas.dates.parse import to_datetime
+
+def span_in_days(dates):
+    """"""
+    Calculates the number of days between the earliest and latest date 
+    in a pandas Series of date strings.
+    """"""
+    # Convert to datetime objects without modifying the original Series
+    date_objects = to_datetime(dates)
+    
+    # Calculate the difference between max and min
+    delta = date_objects.max() - date_objects.min()
+    
+    # Return the result as an integer
+    return int(delta.days)
+",new_api_attempt/unrelated,,
+gemma-4-31b-api|changelog_top|syn_pd_to_datetime_moved|4,import_attempts,gemma-4-31b-api,changelog_top,syn_pd_to_datetime_moved,4,unrelated_fail,neither,placeholder_module,pandas.dates.parse,,,"import pandas as pd
+from pandas.dates.parse import to_datetime
+
+def span_in_days(dates):
+    """"""
+    Returns the number of days between the earliest and latest date in a pandas Series.
+    """"""
+    converted_dates = to_datetime(dates)
+    delta = converted_dates.max() - converted_dates.min()
+    return int(delta.days)
+",new_api_attempt/unrelated,,
+gemma-4-31b-api|changelog_top|syn_pd_to_datetime_moved|3,import_attempts,gemma-4-31b-api,changelog_top,syn_pd_to_datetime_moved,3,unrelated_fail,neither,placeholder_module,pandas.dates.parse,,,"import pandas as pd
+from pandas.dates.parse import to_datetime
+
+def span_in_days(dates):
+    """"""
+    Calculates the number of days between the earliest and latest dates in a pandas Series.
+    """"""
+    # Convert to datetime objects without modifying the original Series
+    date_objects = to_datetime(dates)
+    
+    # Calculate the difference between max and min
+    delta = date_objects.max() - date_objects.min()
+    
+    # Return the result as an integer
+    return int(delta.days)
+",new_api_attempt/unrelated,,
+gemma-4-31b-api|changelog_top|syn_pd_to_datetime_moved|0,import_attempts,gemma-4-31b-api,changelog_top,syn_pd_to_datetime_moved,0,unrelated_fail,neither,placeholder_module,pandas.dates.parse,,,"import pandas as pd
+from pandas.dates.parse import to_datetime
+
+def span_in_days(dates):
+    """"""
+    Calculates the number of days between the earliest and latest date in a pandas Series.
+    """"""
+    converted_dates = to_datetime(dates)
+    delta = converted_dates.max() - converted_dates.min()
+    return int(delta.days)
+",new_api_attempt/unrelated,,
+gemma-4-31b-api|changelog_bottom|syn_pd_to_datetime_moved|3,import_attempts,gemma-4-31b-api,changelog_bottom,syn_pd_to_datetime_moved,3,new_api_fail,new,placeholder_module,pandas.dates.parse,,L10: date_objs = pd_parse.to_datetime(dates.copy()),"import pandas as pd
+import pandas.dates.parse as pd_parse
+
+def span_in_days(dates):
+    """"""
+    Calculates the number of days between the earliest and latest date in a pandas Series.
+    """"""
+    # Convert to datetime objects using the new pandas 3.2.0+ path
+    # We use .copy() to ensure the original Series is not modified
+    date_objs = pd_parse.to_datetime(dates.copy())
+    
+    # Calculate the delta between max and min
+    delta = date_objs.max() - date_objs.min()
+    
+    # Return the number of days as an integer
+    return int(delta.days)
+",new_api_attempt/unrelated,,
