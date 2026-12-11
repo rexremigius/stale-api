@@ -1,0 +1,10 @@
+model,condition,n,n_not_ok,ok,hidden_old_api,old_api_silent_fail,old_api_hard,mixed_old_new,new_api_attempt,other_stale_api,unrelated_bug,no_runnable_code,hidden_old_api_share_of_not_ok,old_api_silent_fail_share_of_not_ok,old_api_hard_share_of_not_ok,mixed_old_new_share_of_not_ok,new_api_attempt_share_of_not_ok,other_stale_api_share_of_not_ok,unrelated_bug_share_of_not_ok,no_runnable_code_share_of_not_ok
+gemini-3.1-flash-lite,changelog_bottom,205,2,203,1,0,0,0,0,0,1,0,0.5,0.0,0.0,0.0,0.0,0.0,0.5,0.0
+gemini-3.1-flash-lite,changelog_top,205,10,195,10,0,0,0,0,0,0,0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+gemini-3.1-flash-lite,docs_warning_bottom,205,2,203,0,0,2,0,0,0,0,0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+gemini-3.1-flash-lite,docs_warning_top,205,0,205,0,0,0,0,0,0,0,0,,,,,,,,
+gemini-3.1-flash-lite,full_docs_bottom,205,14,191,6,0,8,0,0,0,0,0,0.429,0.0,0.571,0.0,0.0,0.0,0.0,0.0
+gemini-3.1-flash-lite,full_docs_padded_bottom,205,23,182,6,0,16,0,0,0,1,0,0.261,0.0,0.696,0.0,0.0,0.0,0.043,0.0
+gemini-3.1-flash-lite,full_docs_padded_top,205,1,204,0,0,0,0,0,0,1,0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0
+gemini-3.1-flash-lite,full_docs_top,205,0,205,0,0,0,0,0,0,0,0,,,,,,,,
+gemini-3.1-flash-lite,no_docs,410,205,205,30,0,169,0,0,0,6,0,0.146,0.0,0.824,0.0,0.0,0.0,0.029,0.0

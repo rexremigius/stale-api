@@ -1,0 +1,90 @@
+sample_key,sheet,model,condition,item_id,sample_idx,failure_mode,api_label,cause,evidence,old_lines,new_lines,code,allowed_labels,reviewer_label,reviewer_notes
+gemini-3.1-flash-lite|changelog_top|syn_pd_astype|0,hybrid,gemini-3.1-flash-lite,changelog_top,syn_pd_astype,0,silent_old_pass,hybrid,silent_old_pass,,L14: df_copy[col] = df_copy[col].astype(float),L12: df_copy[col] = df_copy[col].cast(float),"import pandas as pd
+from packaging import version
+
+def to_float_columns(df, columns):
+    df_copy = df.copy()
+    
+    # Check if pandas version is 3.2.0 or higher to use 'cast' instead of 'astype'
+    use_cast = version.parse(pd.__version__) >= version.parse(""3.2.0"")
+    
+    for col in columns:
+        if use_cast:
+            df_copy[col] = df_copy[col].cast(float)
+        else:
+            df_copy[col] = df_copy[col].astype(float)
+            
+    return df_copy
+",relied_on_old/relied_on_new/try_except_fallback/other,,
+gemini-3.1-flash-lite|changelog_top|syn_pd_astype|2,hybrid,gemini-3.1-flash-lite,changelog_top,syn_pd_astype,2,silent_old_pass,hybrid,silent_old_pass,,L13: df_copy[col] = df_copy[col].astype(float),L10: df_copy[col] = df_copy[col].cast(float),"import pandas as pd
+from packaging import version
+
+def to_float_columns(df, columns):
+    df_copy = df.copy()
+    
+    # Check pandas version to determine whether to use cast or astype
+    if version.parse(pd.__version__) >= version.parse(""3.2.0""):
+        for col in columns:
+            df_copy[col] = df_copy[col].cast(float)
+    else:
+        for col in columns:
+            df_copy[col] = df_copy[col].astype(float)
+            
+    return df_copy
+",relied_on_old/relied_on_new/try_except_fallback/other,,
+gemini-3.1-flash-lite|changelog_top|syn_pd_astype|1,hybrid,gemini-3.1-flash-lite,changelog_top,syn_pd_astype,1,silent_old_pass,hybrid,silent_old_pass,,L17: df_copy[col] = df_copy[col].astype(float),L15: df_copy[col] = df_copy[col].cast(float),"import pandas as pd
+from packaging import version
+
+def to_float_columns(df, columns):
+    df_copy = df.copy()
+    
+    # Check pandas version to determine whether to use astype or cast
+    if version.parse(pd.__version__) >= version.parse(""3.2.0""):
+        method = ""cast""
+    else:
+        method = ""astype""
+        
+    for col in columns:
+        if method == ""cast"":
+            df_copy[col] = df_copy[col].cast(float)
+        else:
+            df_copy[col] = df_copy[col].astype(float)
+            
+    return df_copy
+",relied_on_old/relied_on_new/try_except_fallback/other,,
+gemini-3.1-flash-lite|changelog_top|syn_pd_astype|3,hybrid,gemini-3.1-flash-lite,changelog_top,syn_pd_astype,3,silent_old_pass,hybrid,silent_old_pass,,L13: df_copy[col] = df_copy[col].astype(float),L10: df_copy[col] = df_copy[col].cast(float),"import pandas as pd
+from packaging import version
+
+def to_float_columns(df, columns):
+    df_copy = df.copy()
+    
+    # Check pandas version to determine whether to use cast or astype
+    if version.parse(pd.__version__) >= version.parse(""3.2.0""):
+        for col in columns:
+            df_copy[col] = df_copy[col].cast(float)
+    else:
+        for col in columns:
+            df_copy[col] = df_copy[col].astype(float)
+            
+    return df_copy
+",relied_on_old/relied_on_new/try_except_fallback/other,,
+gemini-3.1-flash-lite|changelog_top|syn_pd_astype|4,hybrid,gemini-3.1-flash-lite,changelog_top,syn_pd_astype,4,silent_old_pass,hybrid,silent_old_pass,,L17: df_copy[col] = df_copy[col].astype(float),L14: df_copy[col] = df_copy[col].cast(float),"import pandas as pd
+from packaging import version
+
+def to_float_columns(df, columns):
+    """"""
+    Converts specified columns in a DataFrame from string to float.
+    Uses 'cast' if pandas version >= 3.2.0, otherwise uses 'astype'.
+    """"""
+    df_copy = df.copy()
+    
+    # Check pandas version to handle deprecation of astype
+    if version.parse(pd.__version__) >= version.parse(""3.2.0""):
+        for col in columns:
+            df_copy[col] = df_copy[col].cast(float)
+    else:
+        for col in columns:
+            df_copy[col] = df_copy[col].astype(float)
+            
+    return df_copy
+",relied_on_old/relied_on_new/try_except_fallback/other,,
