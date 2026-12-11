@@ -1,0 +1,15 @@
+model,condition,group,cause,count
+gemini-3.1-flash-lite,changelog_bottom,unrelated_bug,wrong_result,1
+gemini-3.1-flash-lite,changelog_bottom,hidden_old_api,silent_old_pass_static_only,1
+gemini-3.1-flash-lite,changelog_top,hidden_old_api,silent_old_pass,5
+gemini-3.1-flash-lite,changelog_top,hidden_old_api,silent_old_pass_static_only,5
+gemini-3.1-flash-lite,docs_warning_bottom,old_api_hard,hard_crash_old,2
+gemini-3.1-flash-lite,full_docs_bottom,old_api_hard,hard_crash_old,8
+gemini-3.1-flash-lite,full_docs_bottom,hidden_old_api,silent_old_pass,6
+gemini-3.1-flash-lite,full_docs_padded_bottom,old_api_hard,hard_crash_old,16
+gemini-3.1-flash-lite,full_docs_padded_bottom,hidden_old_api,silent_old_pass,6
+gemini-3.1-flash-lite,full_docs_padded_bottom,unrelated_bug,wrong_result,1
+gemini-3.1-flash-lite,full_docs_padded_top,unrelated_bug,wrong_result,1
+gemini-3.1-flash-lite,no_docs,old_api_hard,hard_crash_old,169
+gemini-3.1-flash-lite,no_docs,hidden_old_api,silent_old_pass,30
+gemini-3.1-flash-lite,no_docs,unrelated_bug,wrong_result,6

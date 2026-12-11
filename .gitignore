@@ -4,7 +4,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 .DS_Store
-# large run outputs stay out of git; pilot outputs, the no-docs baselines, the Gemma 4 31B run and the check tables are committed
+# large run outputs stay out of git; pilot outputs, the no-docs baselines, the Gemma 4 31B and Gemini 3.1 Flash-Lite runs and the check tables are committed
 results/*
 !results/pilot/
 !results/baseline/
@@ -18,6 +18,7 @@ results/runs/*
 !results/runs/qwen2.5-coder-1.5b/
 !results/runs/qwen2.5-coder-7b/
 !results/runs/qwen2.5-coder-32b-api/
+!results/runs/gemini-3.1-flash-lite/
 # logs are progress output and can contain local paths
 results/pilot/*.log
 results/baseline/*.log
