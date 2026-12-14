@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +21,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))  # run as a plain script, so stale_api isn't importable from scripts/ otherwise
 RUNS = ROOT / "results" / "runs"
 OUT = ROOT / "results" / "report"  # set from --out in main()
 TABLES, FIGURES = OUT / "tables", OUT / "figures"
@@ -415,8 +417,9 @@ def main() -> None:
     fig.subplots_adjust(left=0.235, right=0.965, bottom=0.14, top=0.86, wspace=0.08)
     fig.supxlabel("Share of samples using the old API (95% item-bootstrap CI)", fontsize=7.5, color=INK2, x=0.61, y=0.02)
     handles, labels = axes[0].get_legend_handles_labels()
+    # centered on the figure, not the plots, so five model names still fit across the top
     fig.legend(handles, labels, frameon=False, fontsize=7.5, ncol=len(have), loc="upper center",
-               bbox_to_anchor=(0.61, 1.0), handletextpad=0.2, columnspacing=1.2)
+               bbox_to_anchor=(0.5, 1.0), handletextpad=0.2, columnspacing=0.9)
     fig.savefig(FIGURES / "fig_condition_rates.pdf")
     fig.savefig(FIGURES / "fig_condition_rates.png", dpi=200)
     plt.close(fig)
